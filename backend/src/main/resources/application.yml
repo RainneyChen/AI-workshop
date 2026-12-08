@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: dutyswap
+  datasource:
+    # sqlite-jdbc 會把 URL 參數當成 PRAGMA 套用到每一條連線
+    url: jdbc:sqlite:${app.db-path}?foreign_keys=on&journal_mode=WAL&busy_timeout=5000
+    hikari:
+      maximum-pool-size: 1   # SQLite 單一寫入者；後續審核流程寫入時避免 SQLITE_BUSY
+
+app:
+  db-path: data/dutyswap.db
+  seed-dir: ../data

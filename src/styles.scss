@@ -1,0 +1,14 @@
+/* 全域樣式 */
+body {
+  margin: 0;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans TC', 'Microsoft JhengHei', Roboto, Helvetica, Arial,
+    sans-serif;
+  color: #111827;
+  background: #ffffff;
+}
+
+:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}

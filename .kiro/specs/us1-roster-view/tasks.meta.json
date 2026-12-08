@@ -1,0 +1,150 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "2. 建立 core 與 infrastructure 基礎": [
+      {
+        "executionId": "f5f0abf8-d200-472c-85d9-cb7d62b9ce35",
+        "chatSessionId": "sess_5b9748e2-bf55-4df3-ada8-1c70cb28f81d",
+        "timestamp": 1796634188229
+      },
+      {
+        "executionId": "f5f0abf8-d200-472c-85d9-cb7d62b9ce35",
+        "chatSessionId": "sess_5b9748e2-bf55-4df3-ada8-1c70cb28f81d",
+        "timestamp": 1796634198715
+      },
+      {
+        "executionId": "f5f0abf8-d200-472c-85d9-cb7d62b9ce35",
+        "chatSessionId": "sess_5b9748e2-bf55-4df3-ada8-1c70cb28f81d",
+        "timestamp": 1796634659455
+      }
+    ],
+    "3.1 撰寫測試（紅）": [
+      {
+        "executionId": "f5f0abf8-d200-472c-85d9-cb7d62b9ce35",
+        "chatSessionId": "sess_5b9748e2-bf55-4df3-ada8-1c70cb28f81d",
+        "timestamp": 1796634188683
+      },
+      {
+        "executionId": "f5f0abf8-d200-472c-85d9-cb7d62b9ce35",
+        "chatSessionId": "sess_5b9748e2-bf55-4df3-ada8-1c70cb28f81d",
+        "timestamp": 1796634662409
+      },
+      {
+        "executionId": "f5f0abf8-d200-472c-85d9-cb7d62b9ce35",
+        "chatSessionId": "sess_5b9748e2-bf55-4df3-ada8-1c70cb28f81d",
+        "timestamp": 1796634848782
+      }
+    ],
+    "3.2 實作（綠）": [
+      {
+        "executionId": "f5f0abf8-d200-472c-85d9-cb7d62b9ce35",
+        "chatSessionId": "sess_5b9748e2-bf55-4df3-ada8-1c70cb28f81d",
+        "timestamp": 1796634189168
+      },
+      {
+        "executionId": "f5f0abf8-d200-472c-85d9-cb7d62b9ce35",
+        "chatSessionId": "sess_5b9748e2-bf55-4df3-ada8-1c70cb28f81d",
+        "timestamp": 1796634851599
+      },
+      {
+        "executionId": "f5f0abf8-d200-472c-85d9-cb7d62b9ce35",
+        "chatSessionId": "sess_5b9748e2-bf55-4df3-ada8-1c70cb28f81d",
+        "timestamp": 1796635099406
+      }
+    ],
+    "4. API、DTO、repository 實作與 use cases": [
+      {
+        "executionId": "f5f0abf8-d200-472c-85d9-cb7d62b9ce35",
+        "chatSessionId": "sess_5b9748e2-bf55-4df3-ada8-1c70cb28f81d",
+        "timestamp": 1796634189529
+      },
+      {
+        "executionId": "f5f0abf8-d200-472c-85d9-cb7d62b9ce35",
+        "chatSessionId": "sess_5b9748e2-bf55-4df3-ada8-1c70cb28f81d",
+        "timestamp": 1796635103001
+      },
+      {
+        "executionId": "f5f0abf8-d200-472c-85d9-cb7d62b9ce35",
+        "chatSessionId": "sess_5b9748e2-bf55-4df3-ada8-1c70cb28f81d",
+        "timestamp": 1796635360270
+      }
+    ],
+    "5.1 撰寫測試（紅）": [
+      {
+        "executionId": "f5f0abf8-d200-472c-85d9-cb7d62b9ce35",
+        "chatSessionId": "sess_5b9748e2-bf55-4df3-ada8-1c70cb28f81d",
+        "timestamp": 1796634189891
+      },
+      {
+        "executionId": "f5f0abf8-d200-472c-85d9-cb7d62b9ce35",
+        "chatSessionId": "sess_5b9748e2-bf55-4df3-ada8-1c70cb28f81d",
+        "timestamp": 1796635363342
+      },
+      {
+        "executionId": "f5f0abf8-d200-472c-85d9-cb7d62b9ce35",
+        "chatSessionId": "sess_5b9748e2-bf55-4df3-ada8-1c70cb28f81d",
+        "timestamp": 1796635763432
+      }
+    ],
+    "5.2 實作（綠）": [
+      {
+        "executionId": "f5f0abf8-d200-472c-85d9-cb7d62b9ce35",
+        "chatSessionId": "sess_5b9748e2-bf55-4df3-ada8-1c70cb28f81d",
+        "timestamp": 1796634190343
+      },
+      {
+        "executionId": "f5f0abf8-d200-472c-85d9-cb7d62b9ce35",
+        "chatSessionId": "sess_5b9748e2-bf55-4df3-ada8-1c70cb28f81d",
+        "timestamp": 1796635766669
+      },
+      {
+        "executionId": "f5f0abf8-d200-472c-85d9-cb7d62b9ce35",
+        "chatSessionId": "sess_5b9748e2-bf55-4df3-ada8-1c70cb28f81d",
+        "timestamp": 1796636157402
+      }
+    ],
+    "7. 最終 checkpoint": [
+      {
+        "executionId": "f5f0abf8-d200-472c-85d9-cb7d62b9ce35",
+        "chatSessionId": "sess_5b9748e2-bf55-4df3-ada8-1c70cb28f81d",
+        "timestamp": 1796634190748
+      },
+      {
+        "executionId": "f606fb07-f974-48b2-b513-f442c0e29c7b",
+        "chatSessionId": "sess_396c80d1-b588-46c4-83d0-e7236790221c",
+        "timestamp": 1796690845267
+      }
+    ],
+    "3. 月曆排版（buildCalendarWeeks）": [
+      {
+        "executionId": "f5f0abf8-d200-472c-85d9-cb7d62b9ce35",
+        "chatSessionId": "sess_5b9748e2-bf55-4df3-ada8-1c70cb28f81d",
+        "timestamp": 1796635099891
+      }
+    ],
+    "5. 狀態管理（RosterStore、CurrentUserStore）": [
+      {
+        "executionId": "f5f0abf8-d200-472c-85d9-cb7d62b9ce35",
+        "chatSessionId": "sess_5b9748e2-bf55-4df3-ada8-1c70cb28f81d",
+        "timestamp": 1796636157727
+      }
+    ],
+    "6. 畫面元件與路由": [
+      {
+        "executionId": "f5f0abf8-d200-472c-85d9-cb7d62b9ce35",
+        "chatSessionId": "sess_5b9748e2-bf55-4df3-ada8-1c70cb28f81d",
+        "timestamp": 1796636167809
+      },
+      {
+        "executionId": "f606fb07-f974-48b2-b513-f442c0e29c7b",
+        "chatSessionId": "sess_396c80d1-b588-46c4-83d0-e7236790221c",
+        "timestamp": 1796688797242
+      },
+      {
+        "executionId": "f606fb07-f974-48b2-b513-f442c0e29c7b",
+        "chatSessionId": "sess_396c80d1-b588-46c4-83d0-e7236790221c",
+        "timestamp": 1796690844449
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+<h2 class="page-title">{{ title() }}</h2>
+
+@if (isLoading()) {
+  <div class="state" role="status">
+    <p>載入中…</p>
+    <div class="skeleton" aria-hidden="true"></div>
+  </div>
+} @else if (store.status() === 'error') {
+  <div class="state error" role="alert">
+    <p>{{ store.error()?.userMessage }}</p>
+    <button type="button" (click)="store.load()">重試</button>
+  </div>
+} @else {
+  <app-viewer-toolbar
+    [staff]="store.staff()"
+    [selectedStaffId]="store.effectiveStaffId()"
+    [onlyMine]="store.onlyMine()"
+    [canUseOnlyMine]="currentUser.staffId() !== null"
+    (viewerChange)="store.selectViewer($event)"
+    (onlyMineChange)="store.setOnlyMine($event)"
+  />
+  @if (store.effectiveStaffId() !== null) {
+    <app-duty-summary-card class="summary" [summary]="store.summary()" [failed]="store.summaryError()" />
+  }
+  <app-calendar-grid class="grid" [weeks]="store.weeks()" [highlightStaffId]="store.effectiveStaffId()" />
+}

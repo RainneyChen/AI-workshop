@@ -1,0 +1,79 @@
+# 實作計畫：US-6 資料一致性檢查
+
+> 所有工作目錄為專案根目錄 `d:\code\AI-workshop`。不要執行 git commit。
+> 執行 npm / npx / ng 指令前先讀 `~/.kiro/steering/frontend/ISSUE_FIXED.md`，並依 `pwsh-npm-workaround` 規則用背景程序執行、輸出導到檔案。
+> 本專案採 TDD（見 `.kiro/steering/tdd.md`）：每個 `.1` 子任務先寫測試並確認紅燈，`.2` 子任務才寫實作。不要為了讓測試通過而改預期值。
+> 單一測試指令：`npx ng test --watch=false --include=<spec 檔路徑>`。紅燈與綠燈只跑受影響的測試檔；只有任務 4 才跑全量。
+> **前置條件**：US-1 到 US-3 已完成（`evaluateSwap`、`ScheduleState`、`applySwap`、`SwapRepository`、`DutyRepository`、導覽列、`testing/seed-fixtures.ts` 已存在）。US-4、US-5 可有可無，互不依賴。
+> 遇到新問題並解決後依 `ISSUE_FIXED` 規則寫入對應檔案，完成時回報新增的條目。
+> **已決定**：「班位持有人不符」列為第六種問題（`OWNER_MISMATCH`）。US-2 的 `NOT_DUTY_OWNER` 違規 `dates` 為該班位日期（US-2 設計與 tasks 已同步）。
+
+- [ ] 1. 一致性檢查（純函式）
+  - [ ] 1.1 撰寫測試（紅）
+    - 建立 `domain/consistency/check-consistency.ts` 最小骨架（`IssueType`、`ConsistencyIssue`、`checkConsistency`，方法體 `throw new Error('not implemented')`）
+    - `check-consistency.spec.ts`（`SEED_*` 資料、baseDate `'2026-12-07'`）：
+      - 種子資料 → 恰好 10 筆，依序為（申請、類型、`dates`）：`SW01` 連續值班 [12-09, 12-10]；`SW01` 連續值班 [12-17, 12-18]；`SW03` 連續值班 [12-11, 12-12]；`SW04` 連續值班 [12-11, 12-12]；`SW08` 已核准卻未改班表 [12-09, 12-16]；`SW10` 班號不存在 []；`SW11` 跨線別 [12-11]；`SW11` 連續值班 [12-11, 12-12]；`SW12` 過去的班 [12-01]；`SW12` 連續值班 [12-01, 12-02]
+      - `SW02`、`SW05`（已拒絕，若被檢查會連續值班）、`SW06`、`SW07`（已核准且已反映）、`SW09`（只有月超過 8 班）都沒有任何問題
+      - 說明文字：`SW10` 的說明含 `D999`；`SW08` 的說明含 `D031` 與 `D017`
+      - 自訂：對種子班表套用 `SW02`（`applySwap`）並把 `SW02` 改成 `APPROVED` → 仍為 10 筆，`SW01` 只剩一筆（12-17、12-18）、`SW03` 兩筆（12-10 與 12-11、12-11 與 12-12），`SW02` 不出現
+      - 自訂：對種子班表套用 `SW08`（`applySwap`）→ 共 8 筆：`SW01` 只有一筆 `OWNER_MISMATCH`（`dates` 為 [12-09]、說明含 `D017`，沒有連續值班）、`SW03`、`SW04` 各一筆連續值班、`SW10` 一筆、`SW11` 兩筆、`SW12` 兩筆；不含 `SW08`
+      - 自訂小申請：`SW13`（已核准，R2-2 把 D039 代班給 R1-1，班表已套用）與 `SW14`（待對方同意，R2-2 的 D039 與 R1-1 的 D035 互換）→ `SW14` 只有一筆 `OWNER_MISMATCH`（`dates` 為 [12-20]、說明含 `D039`）；同一個 `SW14` 在班表為種子資料時沒有任何問題
+      - 自訂：進行中的互換，`duty_back` 目前持有人不是對象 → `OWNER_MISMATCH`
+      - 自訂：已核准的代班，`duty` 持有人仍是申請人 → `APPROVED_NOT_APPLIED`
+      - 自訂：已核准且 `duty` 不存在 → 只有 `DUTY_NOT_FOUND`，沒有 `APPROVED_NOT_APPLIED`
+      - 自訂：已核准、日期早於基準日、但已反映在班表 → 沒有問題
+      - 呼叫前後 `state` 與 `swaps` 內容不變
+    - 執行 `npx ng test --watch=false --include=src/app/domain/consistency/check-consistency.spec.ts`，確認失敗原因為未實作
+    - _需求：1.1 到 1.5、2.2、2.3、4.1 到 4.4_
+  - [ ] 1.2 實作（綠）
+    - 依設計文件「流程」實作：進行中的申請呼叫 `evaluateSwap` 並依代碼對應；已核准的申請檢查「已反映」；排序規則依設計文件
+    - domain 不得 import `@angular/*`
+    - 執行同一測試指令，確認全部通過
+    - _需求：同 1.1_
+
+- [ ] 2. 檢查狀態（ConsistencyStore）
+  - [ ] 2.1 撰寫測試（紅）
+    - 在 `shared/constants/labels.ts` 新增 `ISSUE_TYPE_LABELS`（已核准卻未改班表、班號不存在、班位持有人不符、跨線別、過去的班、連續值班）
+    - 建立 `presentation/state/consistency.store.ts` 最小骨架（`ConsistencyIssueView`、signal 與 computed 宣告，方法體 `throw new Error('not implemented')`）
+    - `consistency.store.spec.ts`（假 `StaffRepository`、`DutyRepository`、`SwapRepository`，以 `Subject` 推送；種子資料）：
+      - `load()` 前 `navLabel()` 為 `'一致性檢查'`；`load()` 後 `status` 為 `ready`、`issueCount()` 為 10、`affectedSwapCount()` 為 7、`navLabel()` 為 `'一致性檢查（10）'`、`navAriaLabel()` 為 `'一致性檢查，10 筆問題'`
+      - 第一筆的 `swapId` 為 `SW01`、`typeLabel` 為 `'連續值班'`、`statusLabel` 為 `'待對方同意'`、`dateTexts` 為 `['12/9', '12/10']`
+      - 推送 `SW01` 改為 `REJECTED` 的申請清單 → `issueCount()` 為 8、`affectedSwapCount()` 為 6
+      - 推送套用 `SW08` 之後的班表 → `issueCount()` 為 8、清單中不再有 `SW08`、`SW01` 的 `typeLabel` 為 `'班位持有人不符'`
+      - 推送「全部申請都為已拒絕」→ `issueCount()` 為 0、`navLabel()` 為 `'一致性檢查'`、`navAriaLabel()` 為 `'一致性檢查'`
+      - `load()` 呼叫兩次 → 三個資料流各只被訂閱一次
+    - 只跑 `consistency.store.spec.ts`，確認失敗原因為未實作
+    - _需求：2.1、2.4、3.2、3.4_
+  - [ ] 2.2 實作（綠）
+    - 實作 `ConsistencyStore`（見設計文件「狀態」），`BASE_DATE` 取自 token
+    - 只跑同一測試檔，確認全部通過
+    - _需求：同 2.1_
+
+- [ ] 3. 畫面：檢查頁、導覽列數量、路由
+  - 依 `tdd.md` 第 2 節，純顯示元件不屬於 TDD 循環；元件測試為選填，延後補
+  - `presentation/pages/consistency/`：標題、「共 N 筆問題，涉及 M 筆申請」與「系統只列出問題，不會自動修正」（`aria-live="polite"`）、`<table>`（`<th scope="col">`；欄位：申請、申請狀態、問題類型、說明、相關日期）、無問題時顯示「沒有發現問題」、載入中提示、小螢幕水平捲動；不放任何修正類按鈕
+  - `MainLayoutComponent`：導覽列加「一致性檢查」，文字用 `navLabel()`、`aria-label` 用 `navAriaLabel()`；`ngOnInit` 呼叫 `ConsistencyStore.load()`
+  - `app.routes.ts`：`consistency` lazy load
+  - 執行 `npx ng build` 確認可編譯
+  - _需求：2.4、2.5、2.6、3.1、3.2、3.3、5.1、5.2、5.3_
+
+  - [ ]* 3.1 撰寫元件測試（選填，延後補）
+    - 檢查頁：種子資料顯示 10 列；沒有修正按鈕
+    - _需求：2.6、4.1_
+
+  - [ ]* 3.2 撰寫 Playwright E2E（選填，延後補）
+    - 依 `playwright-e2e` steering；情境：開啟系統導覽列顯示「一致性檢查（10）」；進入頁面列出 10 筆
+    - _需求：3、4_
+
+- [ ] 4. 最終 checkpoint
+  - 依序執行並只看彙總：`npm run format:check`、`npx ng lint`、全量 `npx ng test --watch=false`、`npx ng build`
+  - 只啟動前端（`npx ng serve`，背景程序），先清除 `localStorage['dutyswap.v1']` 重新載入，在瀏覽器核對：
+    - 剛開啟系統（停在月曆頁）導覽列就顯示「一致性檢查（10）」；身分「未選擇」也看得到
+    - 進入檢查頁：「共 10 筆問題，涉及 7 筆申請」；列順序與數據符合需求 4.1 的表（申請、類型、日期）；`SW10` 的說明含 `D999`；`SW08` 的說明含 `D031`、`D017`；`SW02`、`SW05`、`SW06`、`SW07`、`SW09` 沒有出現；頁面沒有任何修正、刪除或忽略的按鈕
+    - 依 US-3 核准 `SW02`（R2-1 同意、總醫師核准）→ 不重新整理，導覽列仍為（10）；檢查頁中 `SW01` 只剩 R1-1 的 12/17、12/18 一筆，`SW03` 兩筆（12/10 與 12/11、12/11 與 12/12），`SW02` 沒有出現
+    - 接著對 `SW01` 走完 R1-2 同意、總醫師拒絕 → 導覽列變（9）、`SW01` 消失（扣掉剩下的 1 筆）；頁面顯示「共 9 筆問題，涉及 6 筆申請」。若從全新種子資料直接拒絕 `SW01`，則是 8 筆、涉及 6 筆申請
+    - **持有人不符**（接在前面的步驟之後）：身分 R2-2 送出兩筆申請：A 為 12/20 一線代班給 R1-1；B 為 12/20 一線與 R1-1 的 12/18 一線互換；兩筆都成功送出且檢查頁沒有新增問題 → 身分 R1-1 同意 A → 總醫師核准 A → 不重新整理，檢查頁新增一筆 B 的「班位持有人不符」（日期 12/20、說明含 `D039`），B 沒有其他類型的問題，導覽列數量加 1
+    - 重新整理後數量與清單相同；點「重設示範資料」（若 `us1-roster-view` 任務 10 已加入）或清除 `localStorage` 後回到（10）
+    - 檢查頁沒有改變 `localStorage` 的 `audit`（沒有新增紀錄）
+    - 視窗寬度 375px：表格可水平捲動
+  - 停止所有背景程序，列出修改的檔案清單，並列出新增或更新的 ISSUE_FIXED 紀錄條目

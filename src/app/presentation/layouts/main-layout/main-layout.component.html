@@ -1,0 +1,23 @@
+<div
+  class="loading-bar"
+  [class.active]="loading.isLoading()"
+  role="progressbar"
+  aria-label="資料載入中"
+  [attr.aria-hidden]="!loading.isLoading()"
+></div>
+<header class="app-header">
+  <h1 class="app-title">值班換班系統</h1>
+  <div class="identity">
+    <label for="current-identity">目前身分（示範用）</label>
+    <select id="current-identity" aria-describedby="identity-hint" (change)="onIdentityChange($event)">
+      <option value="" [selected]="currentStaffId() === null">未選擇</option>
+      @for (member of staff(); track member.id) {
+        <option [value]="member.id" [selected]="member.id === currentStaffId()">{{ member.name }}</option>
+      }
+    </select>
+    <span id="identity-hint" class="hint">示範用身分切換，非登入機制</span>
+  </div>
+</header>
+<main class="app-main">
+  <router-outlet />
+</main>

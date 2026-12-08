@@ -1,0 +1,134 @@
+[
+ {
+  "id": "SW01",
+  "type": "互換",
+  "requester": "R1-1",
+  "target": "R1-2",
+  "duty": "D017",
+  "duty_back": "D033",
+  "status": "待對方同意",
+  "created_at": "2026-12-03 08:30",
+  "reason": "參加研討會"
+ },
+ {
+  "id": "SW02",
+  "type": "互換",
+  "requester": "R1-2",
+  "target": "R2-1",
+  "duty": "D019",
+  "duty_back": "D037",
+  "status": "待對方同意",
+  "created_at": "2026-12-02 15:46",
+  "reason": "家中有事"
+ },
+ {
+  "id": "SW03",
+  "type": "代班",
+  "requester": "R2-2",
+  "target": "R2-1",
+  "duty": "D021",
+  "duty_back": null,
+  "status": "待總醫師核准",
+  "created_at": "2026-12-03 16:11",
+  "reason": "參加研討會"
+ },
+ {
+  "id": "SW04",
+  "type": "互換",
+  "requester": "R2-1",
+  "target": "R2-2",
+  "duty": "D023",
+  "duty_back": "D027",
+  "status": "待總醫師核准",
+  "created_at": "2026-12-04 10:34",
+  "reason": "補休"
+ },
+ {
+  "id": "SW05",
+  "type": "互換",
+  "requester": "R1-1",
+  "target": "R1-2",
+  "duty": "D025",
+  "duty_back": "D057",
+  "status": "已拒絕",
+  "created_at": "2026-12-02 18:14",
+  "reason": "身體不適"
+ },
+ {
+  "id": "SW06",
+  "type": "代班",
+  "requester": "R2-2",
+  "target": "R2-1",
+  "duty": "D027",
+  "duty_back": null,
+  "status": "已撤回",
+  "created_at": "2026-12-02 11:26",
+  "reason": "身體不適"
+ },
+ {
+  "id": "SW07",
+  "type": "互換",
+  "requester": "R1-2",
+  "target": "R2-2",
+  "duty": "D029",
+  "duty_back": "D061",
+  "status": "已核准",
+  "created_at": "2026-12-04 18:42",
+  "reason": "參加研討會"
+ },
+ {
+  "id": "SW08",
+  "type": "互換",
+  "requester": "R2-1",
+  "target": "R1-1",
+  "duty": "D031",
+  "duty_back": "D017",
+  "status": "已核准",
+  "created_at": "2026-12-03 20:36",
+  "reason": "參加研討會"
+ },
+ {
+  "id": "SW09",
+  "type": "代班",
+  "requester": "R1-2",
+  "target": "R2-2",
+  "duty": "D033",
+  "duty_back": null,
+  "status": "待總醫師核准",
+  "created_at": "2026-12-02 20:40",
+  "reason": "參加研討會"
+ },
+ {
+  "id": "SW10",
+  "type": "代班",
+  "requester": "R2-1",
+  "target": "R1-1",
+  "duty": "D999",
+  "duty_back": null,
+  "status": "待對方同意",
+  "created_at": "2026-12-06 21:10",
+  "reason": "家中有事"
+ },
+ {
+  "id": "SW11",
+  "type": "代班",
+  "requester": "R2-2",
+  "target": "R3-1",
+  "duty": "D021",
+  "duty_back": null,
+  "status": "待對方同意",
+  "created_at": "2026-12-06 22:05",
+  "reason": "身體不適"
+ },
+ {
+  "id": "SW12",
+  "type": "代班",
+  "requester": "R1-2",
+  "target": "R1-1",
+  "duty": "D001",
+  "duty_back": null,
+  "status": "待對方同意",
+  "created_at": "2026-12-05 09:00",
+  "reason": "補休"
+ }
+]

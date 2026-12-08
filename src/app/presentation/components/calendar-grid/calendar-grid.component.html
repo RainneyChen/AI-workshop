@@ -1,0 +1,40 @@
+<div class="scroll-container" role="region" aria-label="班表月曆（小螢幕可水平捲動）" tabindex="0">
+  <table class="calendar">
+    <thead>
+      <tr>
+        @for (header of headers; track $index) {
+          <th scope="col">{{ header }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (week of rows(); track $index) {
+        <tr>
+          @for (cell of week; track $index) {
+            @if (cell) {
+              <td [class.holiday]="cell.holiday" [attr.aria-label]="cell.ariaLabel">
+                <div class="day-number">{{ cell.dayNumber }}</div>
+                @if (cell.holidayName) {
+                  <div class="holiday-name">{{ cell.holidayName }}</div>
+                }
+                @for (slot of cell.slots; track slot.lineLabel) {
+                  <div class="slot" [class.highlighted]="slot.highlighted" [class.dimmed]="slot.dimmed">
+                    <span class="line">{{ slot.lineLabel }}</span>
+                    <span class="name">
+                      @if (slot.highlighted) {
+                        <span class="star" aria-hidden="true">★</span>
+                      }
+                      {{ slot.name }}
+                    </span>
+                  </div>
+                }
+              </td>
+            } @else {
+              <td class="blank"></td>
+            }
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

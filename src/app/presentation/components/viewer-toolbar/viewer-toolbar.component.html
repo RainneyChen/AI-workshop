@@ -1,0 +1,25 @@
+<div class="toolbar">
+  <div class="field">
+    <label for="viewer-select">檢視對象</label>
+    <select id="viewer-select" [disabled]="onlyMine()" (change)="onViewerChange($event)">
+      <option value="" [selected]="selectedStaffId() === null">全部</option>
+      @for (member of staff(); track member.id) {
+        <option [value]="member.id" [selected]="member.id === selectedStaffId()">{{ member.name }}</option>
+      }
+    </select>
+  </div>
+  <div class="field">
+    <input
+      id="only-mine"
+      type="checkbox"
+      [checked]="onlyMine()"
+      [disabled]="!canUseOnlyMine()"
+      [attr.aria-describedby]="canUseOnlyMine() ? null : 'only-mine-hint'"
+      (change)="onOnlyMineChange($event)"
+    />
+    <label for="only-mine">只看我的班</label>
+    @if (!canUseOnlyMine()) {
+      <span id="only-mine-hint" class="hint">請先在頁首選擇目前身分</span>
+    }
+  </div>
+</div>
