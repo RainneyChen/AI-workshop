@@ -1,5 +1,5 @@
 import { Injectable, Injector, inject } from '@angular/core';
-import { Observable, defer, of, switchMap } from 'rxjs';
+import { Observable, switchMap } from 'rxjs';
 import { AuditEntry } from '../../domain/entities/audit-entry.entity';
 import { AuditLogRepository } from '../../domain/repositories/audit-log.repository';
 import { ScheduleDataStore } from '../storage/schedule-data.store';
@@ -10,11 +10,9 @@ export class AuditLogRepositoryImpl extends AuditLogRepository {
   private readonly data = inject(ScheduleDataStore);
   private readonly injector = inject(Injector);
 
-  add(entry: AuditEntry): Observable<void> {
-    return defer(() => {
-      this.data.audit.update((entries) => [...entries, entry]);
-      return of(undefined);
-    });
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  add(entry: AuditEntry): void {
+    throw new Error('not implemented');
   }
 
   watchAll(): Observable<readonly AuditEntry[]> {

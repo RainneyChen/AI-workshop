@@ -11,4 +11,8 @@ export class StaffRepositoryImpl extends StaffRepository {
   list(): Observable<readonly Staff[]> {
     return this.data.initialize().pipe(map(() => this.data.staff()));
   }
+
+  getAll(): readonly Staff[] {
+    throw new Error('not implemented');
+  }
 }
