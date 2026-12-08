@@ -18,7 +18,7 @@
 | 個人統計 | 在 `RosterStore` 以 `computed` 由目前班表即時計算 | 班表是 signal，統計不需要非同步，也就沒有請求競態；班表變動時自動更新。取代原本的 `GetDutySummaryUseCase` 與 `switchMap`。 |
 | Repository 介面回傳型別 | RxJS `Observable`（`watchMonth` 會持續推送） | 沿用現有抽象；資料變動時推送新值。RxJS 不是 Angular，domain 仍不依賴框架。 |
 | 檢視對象呈現 | 醒目標示，不隱藏他人 | 決策紀錄要求每格都標示一二線醫師；只標示不隱藏才不違反。 |
-| 身分 | 頁首下拉選單，存 `sessionStorage` | 無登入需求；US-3 再加入總醫師身分。 |
+| 身分 | 頁首下拉選單，存 `sessionStorage` | 無登入需求。**待修正（任務 11）：** 總醫師身分（`CHIEF`）改在 US-1 加入，不等 US-3；下拉顯示姓名、內部一律用 id。 |
 | 假日 | 只算週六、週日（`HolidayCalendar`） | 已確認的簡化；沒有假日名稱。 |
 
 ## 架構
@@ -213,11 +213,11 @@ export class RosterStore {
 }
 ```
 
-- `summary` 是同步的 `computed`，沒有 `summaryError`、沒有競態處理。檢視對象不在醫師清單時為 `null`。
+- `summary` 是同步的 `computed`，沒有 `summaryError`、沒有競態處理。檢視對象為「全部」（`null`）時為 `null`（不顯示統計卡）。**待修正（任務 11）：** 檢視對象為 `CHIEF` 時回傳姓名「總醫師（CHIEF）」、0 / 0，不因不在醫師清單而回 `null`；其他不在醫師清單的 id 仍為 `null`。無論檢視對象來自下拉選單或「只看我的班」，統計都由 `effectiveStaffId` 決定。
 - `load()` 重複呼叫時先取消前一次訂閱；失敗設 `error` 與 `status = 'error'`，「重試」再呼叫 `load()`。
 - 目前身分變成「未選擇」時，`onlyMine` 自動關閉（沿用）。
 
-`CurrentUserStore`：沿用，不變更。
+`CurrentUserStore`：目前沿用，不變更。**待修正（任務 11）：** 支援 `CHIEF` 身分（`CHIEF_ID = 'CHIEF'` 放 `core/config/app-settings.ts`）；`staffId` 的值為 id，下拉選項以姓名顯示、`value` 為 id；身分為 `CHIEF` 時「只看我的班」仍可用，統計為 0 / 0（待確認，見任務 11）。
 
 ## 畫面
 

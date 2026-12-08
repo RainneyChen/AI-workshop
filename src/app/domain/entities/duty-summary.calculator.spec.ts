@@ -13,7 +13,7 @@ function slot(dutyId: string, line: Line, staff: Staff): DutySlot {
 }
 
 function day(date: string, dayOfWeek: DayOfWeek, holiday: boolean, duties: RosterDay['duties']): RosterDay {
-  return { date, dayOfWeek, holiday, holidayName: null, duties };
+  return { date, dayOfWeek, holiday, duties };
 }
 
 const DAYS: readonly RosterDay[] = [

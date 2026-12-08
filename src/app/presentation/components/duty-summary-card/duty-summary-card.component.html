@@ -1,22 +1,18 @@
 <section class="card" aria-label="個人班數統計" aria-live="polite">
-  @if (failed()) {
-    <p class="message">統計暫時無法取得</p>
+  @let data = summary();
+  @if (data) {
+    <h2 class="name">{{ data.staffName }}</h2>
+    <dl class="figures">
+      <div>
+        <dt>總班數</dt>
+        <dd>{{ data.totalCount }}</dd>
+      </div>
+      <div>
+        <dt>假日班數</dt>
+        <dd>{{ data.holidayCount }}</dd>
+      </div>
+    </dl>
   } @else {
-    @let data = summary();
-    @if (data) {
-      <h2 class="name">{{ data.staffName }}</h2>
-      <dl class="figures">
-        <div>
-          <dt>總班數</dt>
-          <dd>{{ data.totalCount }}</dd>
-        </div>
-        <div>
-          <dt>假日班數</dt>
-          <dd>{{ data.holidayCount }}</dd>
-        </div>
-      </dl>
-    } @else {
-      <p class="message">統計載入中…</p>
-    }
+    <p class="message">統計載入中…</p>
   }
 </section>

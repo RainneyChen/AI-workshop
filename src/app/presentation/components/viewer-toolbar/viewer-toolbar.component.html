@@ -6,6 +6,9 @@
       @for (member of staff(); track member.id) {
         <option [value]="member.id" [selected]="member.id === selectedStaffId()">{{ member.name }}</option>
       }
+      @if (selectedStaffId() === chiefId) {
+        <option [value]="chiefId" selected>{{ chiefName }}</option>
+      }
     </select>
   </div>
   <div class="field">

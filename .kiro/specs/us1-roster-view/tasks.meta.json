@@ -145,6 +145,49 @@
         "chatSessionId": "sess_396c80d1-b588-46c4-83d0-e7236790221c",
         "timestamp": 1796690844449
       }
+    ],
+    "10. 最終 checkpoint": [
+      {
+        "executionId": "221ca408-f57d-4f21-93ab-6de3f3500850",
+        "chatSessionId": "sess_b771c747-65f9-4773-ab95-819a31707947",
+        "timestamp": 1796699841438
+      },
+      {
+        "executionId": "221ca408-f57d-4f21-93ab-6de3f3500850",
+        "chatSessionId": "sess_b771c747-65f9-4773-ab95-819a31707947",
+        "timestamp": 1796700962226
+      }
+    ],
+    "11.1 撰寫測試（紅）": [
+      {
+        "executionId": "61e518dc-27a5-4776-93a7-b56d125c6296",
+        "chatSessionId": "sess_bc2859c1-5df5-45f2-bf41-e8b02fcecc6c",
+        "timestamp": 1796701325442
+      },
+      {
+        "executionId": "61e518dc-27a5-4776-93a7-b56d125c6296",
+        "chatSessionId": "sess_bc2859c1-5df5-45f2-bf41-e8b02fcecc6c",
+        "timestamp": 1796701501552
+      }
+    ],
+    "11.2 實作（綠）": [
+      {
+        "executionId": "61e518dc-27a5-4776-93a7-b56d125c6296",
+        "chatSessionId": "sess_bc2859c1-5df5-45f2-bf41-e8b02fcecc6c",
+        "timestamp": 1796701505278
+      },
+      {
+        "executionId": "61e518dc-27a5-4776-93a7-b56d125c6296",
+        "chatSessionId": "sess_bc2859c1-5df5-45f2-bf41-e8b02fcecc6c",
+        "timestamp": 1796701781128
+      }
+    ],
+    "11. 身分選單修正：加入總醫師、顯示姓名內部用 id（**待辦：等目前所有 task 完成後再做，2026-12-08 追加**）": [
+      {
+        "executionId": "61e518dc-27a5-4776-93a7-b56d125c6296",
+        "chatSessionId": "sess_bc2859c1-5df5-45f2-bf41-e8b02fcecc6c",
+        "timestamp": 1796701781252
+      }
     ]
   }
 }

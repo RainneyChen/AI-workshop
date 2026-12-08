@@ -10,9 +10,10 @@
   <div class="identity">
     <label for="current-identity">目前身分（示範用）</label>
     <select id="current-identity" aria-describedby="identity-hint" (change)="onIdentityChange($event)">
-      <option value="" [selected]="currentStaffId() === null">未選擇</option>
-      @for (member of staff(); track member.id) {
-        <option [value]="member.id" [selected]="member.id === currentStaffId()">{{ member.name }}</option>
+      @for (option of identityOptions(); track option.value) {
+        <option [value]="option.value" [selected]="option.value === (currentStaffId() ?? '')">
+          {{ option.label }}
+        </option>
       }
     </select>
     <span id="identity-hint" class="hint">示範用身分切換，非登入機制</span>

@@ -21,7 +21,6 @@ function buildDecember2026(): RosterDay[] {
       date: `2026-12-${String(day).padStart(2, '0')}`,
       dayOfWeek: WEEKDAYS[date.getUTCDay()],
       holiday: false,
-      holidayName: null,
       duties: {},
     };
   });

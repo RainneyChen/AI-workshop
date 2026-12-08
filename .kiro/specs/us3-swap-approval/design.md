@@ -5,7 +5,7 @@
 - 專案位置：專案根目錄 `d:\code\AI-workshop`，純前端。沿用 US-1 的資料層與 US-2 的規則引擎（#[[file:.kiro/specs/us2-swap-request/design.md]]）。
 - **狀態機是純函式**：`transition` 回傳新狀態或錯誤，不碰資料。`availableActions` 用同一張轉換表算出某身分能做的動作，畫面按鈕與系統允許的動作因此不會不一致（需求 7.5）。
 - **一個用例處理四個動作**：`ProcessSwapActionUseCase.execute(swapId, action, actorId)`。四個動作的流程相同（查申請、轉換、寫入、記錄），只有核准多一步規則檢查與班表更新，拆成四個用例只會重複。
-- 總醫師常數 `CHIEF_ID`、`CHIEF_NAME` 放 domain，因為狀態機要用它判斷誰能核准。
+- 總醫師常數 `CHIEF_ID`、`CHIEF_NAME` 放 domain，因為狀態機要用它判斷誰能核准。US-1 任務 11 先把兩個常數定義在 `core/config/app-settings.ts`；本 spec 建立 `domain/value-objects/chief.vo.ts` 時，把定義移到 domain，並讓 `app-settings.ts` 改為重新匯出，避免兩處定義。
 
 ### 技術選擇
 
@@ -52,7 +52,7 @@ flowchart TD
 ```
 src/app/
   domain/
-    value-objects/chief.vo.ts            # CHIEF_ID = 'CHIEF'、CHIEF_NAME = '總醫師（示範）'
+    value-objects/chief.vo.ts            # CHIEF_ID = 'CHIEF'、CHIEF_NAME = '總醫師（CHIEF）'
     swap/
       swap-action.vo.ts                  # SwapAction enum
       swap-state-machine.ts              # transition、availableActions、TransitionError
@@ -65,11 +65,9 @@ src/app/
     use-cases/submit-swap.use-case.ts    # 異動：改用 nowText
   infrastructure/repositories/           # swap / duty impl 補 getById、update
   presentation/
-    state/current-user.store.ts          # 異動：CHIEF 永遠有效、新增 residentId
-    state/roster.store.ts                # 異動：改用 residentId
+    state/current-user.store.ts          # 異動：新增 residentId、isChief（CHIEF 永遠有效已由 US-1 完成）
     state/swap-list.store.ts, swap-list-item.ts
-    components/viewer-toolbar/           # 異動：總醫師停用「只看我的班」
-    layouts/main-layout/                 # 異動：導覽列、身分下拉加總醫師
+    layouts/main-layout/                 # 異動：導覽列（身分下拉已由 US-1 提供）
     pages/swap-list/swap-list-page.component.*
   shared/constants/labels.ts             # 新增 SWAP_TYPE_LABELS、SWAP_STATUS_LABELS、SWAP_ACTION_LABELS
 ```
@@ -139,10 +137,11 @@ export class ProcessSwapActionUseCase {
 
 ### CurrentUserStore 異動
 
-- `staffId`：身分的編號，現在可以是醫師編號、`CHIEF_ID` 或 `null`。`CHIEF_ID` 永遠有效，不經 `knownStaffIds` 過濾；其他編號沿用原本邏輯。
+- `staffId`：身分的編號，可以是醫師編號、`CHIEF_ID` 或 `null`。`CHIEF_ID` 永遠有效、不經 `knownStaffIds` 過濾，這部分已在 US-1 任務 11 完成。
 - 新增 `residentId = computed(() => staffId() === CHIEF_ID ? null : staffId())`；新增 `isChief`。
-- `RosterStore.effectiveStaffId`、「只看我的班」停用條件、月曆的 `selectableStaffId`、`SwapRequestStore` 的身分檢查，全部改讀 `residentId`。`SwapRequestStore` 因此對總醫師自然得到 `NO_IDENTITY`，不必再特判。
-- 頁首下拉選項：「未選擇」、8 位醫師、「總醫師（示範）」。
+- 月曆的 `selectableStaffId`、`SwapRequestStore` 的身分檢查改讀 `residentId`。`SwapRequestStore` 因此對總醫師自然得到 `NO_IDENTITY`，不必再特判。
+- `RosterStore.effectiveStaffId` 與「只看我的班」維持讀 `staffId`（US-1 行為）：總醫師可開「只看我的班」，統計 0 / 0，不停用、不提示。
+- 頁首下拉選項（「未選擇」、8 位醫師、「總醫師（CHIEF）」）由 US-1 的 `buildIdentityOptions` 提供，本 spec 不再異動。
 
 ### SwapListStore
 
@@ -186,7 +185,7 @@ export class SwapListStore {
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│ 值班換班系統   [班表] [換班清單]      目前身分（示範用）：[總醫師（示範） ▼] │
+│ 值班換班系統   [班表] [換班清單]      目前身分（示範用）：[總醫師（CHIEF） ▼] │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -222,7 +221,6 @@ TDD，只用範例測試。期望值已用種子資料計算確認（`SW02` 是�
 | `applySwap` | 互換 `SW02`：D019 持有人變 R2-1、D037 變 R1-2、其餘 60 筆不變，`changes` 兩筆；代班（R2-2 的 D039 給 R1-1）：一筆；輸入陣列不被修改 | 必要（TDD） |
 | `ProcessSwapActionUseCase`（假 repository＋種子資料、時鐘 2026-12-07 15:00） | ①R2-1 同意 `SW02` → `ok`、狀態 `PENDING_CHIEF`、異動 `AGREE`（`before` 為 `PENDING_TARGET`、`after` 為 `PENDING_CHIEF`、`at` 為 `2026-12-07 15:00`、`dutyChanges` 為空）、班表不變 ②`SW02` 改成 `PENDING_CHIEF` 後 `CHIEF` 核准 → `ok`、D019 持有人 R2-1、D037 持有人 R1-2、異動 `APPROVE` 含兩筆 `dutyChanges`、申請狀態 `APPROVED` ③`SW01` 改成 `PENDING_CHIEF` 後 `CHIEF` 核准 → `kind: 'RULES'`、兩筆 `CONSECUTIVE_DUTY`；班表、申請狀態、異動紀錄都沒變 ④R1-1 對 `SW02` 按同意 → `TRANSITION`／`NOT_ALLOWED_ACTOR`，沒有任何寫入 ⑤`CHIEF` 對 `PENDING_TARGET` 的 `SW02` 按核准 → `TRANSITION`／`INVALID_STATE` ⑥R1-2 撤回 `SW02` → `WITHDRAWN`、異動 `WITHDRAW`、班表不變 ⑦對象拒絕與總醫師拒絕各一個 → `REJECTED`、異動 `REJECT` ⑧`SW99` → `NOT_FOUND` ⑨自訂小班表：兩筆待總醫師核准的申請搶同一個班位，前一筆核准後，後一筆核准 → `RULES`，違規為 `NOT_DUTY_OWNER`，狀態維持 | 必要（TDD） |
 | `CurrentUserStore`（沿用並新增） | `set('CHIEF')` 後 `staffId()` 為 `CHIEF`、`residentId()` 為 `null`、`isChief()` 為真；`setKnownStaffIds` 不含 `CHIEF` 時仍有效；既有 R1-1 案例不變 | 必要（TDD，調整既有測試） |
-| `RosterStore`（調整既有） | 身分為 `CHIEF` 時 `setOnlyMine(true)` 被忽略，`onlyMine` 為 false；身分從 R1-1 換成 `CHIEF` 時 `onlyMine` 自動關閉 | 必要（TDD，調整既有測試） |
 | `SwapListStore`（mock 用例與 repository，種子資料） | 排序：種子資料前三筆依序為 `SW11`（`2026-12-06 22:05`）、`SW10`（`2026-12-06 21:10`）、`SW12`（`2026-12-05 09:00`），最後一筆為 `SW06`；自訂兩筆 `createdAt` 相同的申請（`SW20`、`SW21`）→ `SW21` 在前；篩選「待總醫師核准」→ `SW03`、`SW04`、`SW09`；`SW10` 的 `dutyText` 為「班號 D999 不存在」；身分 `CHIEF` 時 `SW03` 的 `actions` 為 [核准, 拒絕]；身分 `null` 時全部為空；`perform` 成功 → `feedback.kind` 為 `SUCCESS`；`RULES` → `ERROR` 且 `violations` 長度 2；換篩選後 `feedback` 為 `null` | 必要（TDD） |
 | 導覽列、頁面接線、Repository 實作 | 由 checkpoint 在瀏覽器驗證 | 不另寫 |
 | 元件（清單按鈕顯示、導覽列） | TestBed | 選填 `*` |

@@ -28,7 +28,6 @@ interface SlotView {
 interface DayCellView {
   readonly dayNumber: number;
   readonly holiday: boolean;
-  readonly holidayName: string | null;
   readonly ariaLabel: string;
   readonly slots: readonly SlotView[];
 }
@@ -69,10 +68,10 @@ export class CalendarGridComponent {
       };
     });
 
-    const holidayText = day.holiday ? ` 假日${day.holidayName ? ` ${day.holidayName}` : ''}` : '';
+    const holidayText = day.holiday ? ' 假日' : '';
     const dutyText = slots.map((s) => `${s.lineLabel} ${s.empty ? '無班位' : s.name}`).join('，');
     const ariaLabel = `${month}月${dayNumber}日 星期${DAY_OF_WEEK_LABELS[day.dayOfWeek]}${holidayText}，${dutyText}`;
 
-    return { dayNumber, holiday: day.holiday, holidayName: day.holidayName, ariaLabel, slots };
+    return { dayNumber, holiday: day.holiday, ariaLabel, slots };
   }
 }

@@ -9,7 +9,7 @@
 
 - [ ] 1. 狀態機與班表套用（純函式）
   - [ ] 1.1 撰寫測試（紅）
-    - 建立 `domain/value-objects/chief.vo.ts`（`CHIEF_ID`、`CHIEF_NAME`）、`domain/swap/swap-action.vo.ts`
+    - 建立 `domain/value-objects/chief.vo.ts`（`CHIEF_ID`、`CHIEF_NAME`；US-1 任務 11 已把兩者定義在 `core/config/app-settings.ts`，這裡把定義移到 domain，並讓 `app-settings.ts` 改為重新匯出）、`domain/swap/swap-action.vo.ts`
     - 建立最小骨架（`throw new Error('not implemented')`）：`domain/swap/swap-state-machine.ts`（`TransitionError`、`transition`、`availableActions`）、`domain/swap/apply-swap.ts`
     - `swap-state-machine.spec.ts`（種子 `SW02`、`SW03`、`SW07` 為基礎，必要時改狀態）：
       - 六條合法路徑：R2-1 同意 → `PENDING_CHIEF`；R2-1 拒絕 → `REJECTED`；R1-2 撤回 → `WITHDRAWN`；`CHIEF` 核准 → `APPROVED`；`CHIEF` 拒絕 → `REJECTED`；R2-2 撤回 `SW03` → `WITHDRAWN`
@@ -25,18 +25,18 @@
     - 只跑同一組測試檔，確認全部通過
     - _需求：7.1、7.2、7.3、7.5、5.1、5.2_
 
-- [ ] 2. 總醫師身分（CurrentUserStore、RosterStore 調整）
+- [ ] 2. 總醫師身分（CurrentUserStore 新增 residentId、isChief）
+  - 總醫師身分選單、`CHIEF` 永遠有效、「只看我的班」對總醫師維持可用（統計 0 / 0）已在 US-1 任務 11 完成，本任務不再處理，也不改 `RosterStore` 與 `ViewerToolbarComponent`
   - [ ] 2.1 調整測試（紅）
-    - `current-user.store.spec.ts` 新增：`set('CHIEF')` 後 `staffId()` 為 `CHIEF`、`residentId()` 為 `null`、`isChief()` 為真；`setKnownStaffIds` 傳入 8 位醫師（不含 `CHIEF`）後 `staffId()` 仍為 `CHIEF`；`set('R1-1')` 時 `residentId()` 為 `R1-1`、`isChief()` 為假；既有案例不變
-    - `roster.store.spec.ts` 新增：身分為 `CHIEF` 時 `setOnlyMine(true)` 被忽略，`onlyMine()` 為 false；`onlyMine` 開啟後身分改為 `CHIEF` → `onlyMine()` 自動變 false
+    - `current-user.store.spec.ts` 新增：`set('CHIEF')` 後 `residentId()` 為 `null`、`isChief()` 為真；`set('R1-1')` 時 `residentId()` 為 `R1-1`、`isChief()` 為假；既有案例（含 `CHIEF` 在 `setKnownStaffIds` 後仍有效）不變
     - `swap-request.store.spec.ts` 新增：身分為 `CHIEF` → `unavailable`、原因 `NO_IDENTITY`
     - 在 `CurrentUserStore` 加入 `residentId`、`isChief` 的最小骨架（`throw new Error('not implemented')` 或回傳錯誤值），讓測試可編譯
-    - 只跑這三個測試檔，確認新增案例因未實作而失敗、既有案例仍通過
+    - 只跑這兩個測試檔，確認新增案例因未實作而失敗、既有案例仍通過
     - _需求：1.2、1.3、1.4_
   - [ ] 2.2 實作（綠）
-    - `CurrentUserStore`：`CHIEF_ID` 永遠有效；實作 `residentId`、`isChief`
-    - `RosterStore`（`effectiveStaffId`、`setOnlyMine`、自動關閉的 `effect`）、`ViewerToolbarComponent`（停用條件與提示「總醫師沒有班位」）、`RosterCalendarPageComponent`（`selectableStaffId`）、`SwapRequestStore`（身分檢查）改讀 `residentId`
-    - 只跑同一組三個測試檔，確認全部通過；再跑 `npx ng build`
+    - `CurrentUserStore`：實作 `residentId`、`isChief`
+    - `RosterCalendarPageComponent`（`selectableStaffId`）、`SwapRequestStore`（身分檢查）改讀 `residentId`
+    - 只跑同一組兩個測試檔，確認全部通過；再跑 `npx ng build`
     - _需求：1.2、1.3、1.4_
 
 - [ ] 3. 處理動作的用例與 repository
@@ -80,7 +80,7 @@
 
 - [ ] 5. 畫面：導覽列、身分下拉、換班清單頁
   - 依 `tdd.md` 第 2 節，純顯示元件不屬於 TDD 循環；元件測試為選填，延後補
-  - `MainLayoutComponent`：新增導覽列（班表、換班清單，`routerLink`、`routerLinkActive`、`aria-current="page"`）；身分下拉在醫師之後加「總醫師（示範）」（值為 `CHIEF_ID`）
+  - `MainLayoutComponent`：新增導覽列（班表、換班清單，`routerLink`、`routerLinkActive`、`aria-current="page"`）；身分下拉已由 US-1 的 `buildIdentityOptions` 提供「總醫師（CHIEF）」（值為 `CHIEF_ID`），本任務不再異動
   - `StaffStore.nameOf`：`CHIEF_ID` 回傳 `CHIEF_NAME`
   - `presentation/pages/swap-list/`：狀態篩選、`<table>`、操作按鈕（`aria-label` 如「核准 SW02」）、`feedback` 區（`role="alert"`，列出違規說明與日期）、未選身分提示、無資料提示
   - `app.routes.ts`：`swaps` lazy load
@@ -99,11 +99,11 @@
 - [ ] 6. 最終 checkpoint
   - 依序執行並只看彙總：`npm run format:check`、`npx ng lint`、全量 `npx ng test --watch=false`、`npx ng build`
   - 只啟動前端（`npx ng serve`，背景程序），先清除 `localStorage['dutyswap.v1']` 重新載入，在瀏覽器核對：
-    1. **完整流程 `SW02`**：身分 R2-1 → `/swaps`，`SW02` 有「同意」「拒絕」→ 按同意，狀態變待總醫師核准 → 切換身分「總醫師（示範）」→ 按核准 → 顯示成功；回月曆：12/10 一線變 R2-1、12/19 一線變 R1-2（無需重新整理）；重新整理後仍保留。`localStorage` 的 `audit` 有 `AGREE`、`APPROVE` 兩筆，`APPROVE` 含兩筆 `dutyChanges`
+    1. **完整流程 `SW02`**：身分 R2-1 → `/swaps`，`SW02` 有「同意」「拒絕」→ 按同意，狀態變待總醫師核准 → 切換身分「總醫師（CHIEF）」→ 按核准 → 顯示成功；回月曆：12/10 一線變 R2-1、12/19 一線變 R1-2（無需重新整理）；重新整理後仍保留。`localStorage` 的 `audit` 有 `AGREE`、`APPROVE` 兩筆，`APPROVE` 含兩筆 `dutyChanges`
     2. **核准失敗 `SW01`**（在步驟 1 之後做）：身分 R1-2 同意 `SW01` → 身分總醫師按核准 → 顯示「無法核准」與一條連續值班說明（R1-1 的 12/17、12/18）；狀態仍為待總醫師核准；班表與 `audit` 沒有新增；改按拒絕 → 已拒絕。註：步驟 1 已讓 R1-2 不再持有 12/10 的班，所以 R1-2 的 12/9、12/10 那一條不會出現；若在步驟 1 之前（全新種子資料）操作，則會顯示兩條（12/17、12/18 與 12/9、12/10）
     3. **權限**：身分 R1-1 看 `SW02` 沒有任何按鈕；身分「未選擇」時整頁沒有按鈕並顯示提示；身分總醫師看 `SW01`（待對方同意）沒有核准按鈕；終態（`SW05`、`SW06`、`SW07`、`SW08`）沒有按鈕
     4. **撤回**：身分 R1-2（`SW12` 的申請人）撤回 `SW12` → 已撤回
-    5. **總醫師身分**：月曆沒有可點擊班位；「只看我的班」停用並顯示「總醫師沒有班位」；重新整理後身分仍為總醫師；直接開 `/swaps` 時身分下拉有完整清單
+    5. **總醫師身分**：月曆沒有可點擊班位；「只看我的班」仍可使用，開啟後統計顯示 0 / 0、月曆不標示；重新整理後身分仍為總醫師；直接開 `/swaps` 時身分下拉有完整清單
     6. **`SW10`**：該列顯示「班號 D999 不存在」，頁面沒有錯誤；對象 R1-1 同意後總醫師核准 → 顯示「班號 D999 不存在」的違規，狀態維持
     7. 清單頁篩選「待總醫師核准」只列出該狀態的申請：在以上流程都做完後，應為 `SW03`、`SW04`、`SW09` 與步驟 6 已同意的 `SW10`
   - 停止所有背景程序，列出修改的檔案清單，並列出新增或更新的 ISSUE_FIXED 紀錄條目

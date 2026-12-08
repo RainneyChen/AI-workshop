@@ -1,4 +1,5 @@
 import { Injectable, Signal, computed, effect, inject, signal } from '@angular/core';
+import { CHIEF_ID } from '../../core/config/app-settings';
 import { LoggerService } from '../../infrastructure/services/logger.service';
 
 export const CURRENT_STAFF_STORAGE_KEY = 'dutyswap.currentStaffId';
@@ -8,7 +9,7 @@ export const CURRENT_STAFF_STORAGE_KEY = 'dutyswap.currentStaffId';
  *
  * 為避免與 RosterStore 循環依賴，本 store 不注入 RosterStore；
  * 醫師清單由 RosterStore 載入後呼叫 `setKnownStaffIds` 提供。
- * 清單尚未提供（null）時，保留 sessionStorage 讀到的值；提供後不在清單內的 id 視為 null。
+ * 清單尚未提供（null）時，保留 sessionStorage 讀到的值；提供後不在清單內的 id 視為 null（總醫師 CHIEF 除外）。
  */
 @Injectable({ providedIn: 'root' })
 export class CurrentUserStore {
@@ -21,7 +22,7 @@ export class CurrentUserStore {
     const id = this.storedStaffId();
     const known = this.knownStaffIds();
     if (id === null || known === null) return id;
-    return known.includes(id) ? id : null;
+    return id === CHIEF_ID || known.includes(id) ? id : null;
   });
 
   constructor() {

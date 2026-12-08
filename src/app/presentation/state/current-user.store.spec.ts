@@ -25,6 +25,20 @@ describe('CurrentUserStore', () => {
     expect(reloaded.staffId()).toBe('R1-1');
   });
 
+  it('選 CHIEF → staffId 為 CHIEF 並寫入 sessionStorage，新建 store 且醫師清單載入後仍為 CHIEF', () => {
+    const store = createStore();
+    store.set('CHIEF');
+    store.setKnownStaffIds(KNOWN_IDS);
+
+    expect(store.staffId()).toBe('CHIEF');
+    expect(sessionStorage.getItem(CURRENT_STAFF_STORAGE_KEY)).toBe('CHIEF');
+
+    const reloaded = createStore();
+    reloaded.setKnownStaffIds(KNOWN_IDS);
+
+    expect(reloaded.staffId()).toBe('CHIEF');
+  });
+
   it('sessionStorage 內的 id 不在醫師清單 → staffId 為 null', () => {
     sessionStorage.setItem(CURRENT_STAFF_STORAGE_KEY, 'X-9');
     const store = createStore();

@@ -66,8 +66,8 @@
     - 依 `playwright-e2e` steering 設定；情境：選身分 R1-1 → 開「只看我的班」→ 7 格標示、統計 7 / 2
     - _需求：3.2、3.4、4.1_
 
-- [ ] 7. 領域純函式：假日、月份組裝、個人統計
-  - [ ] 7.1 撰寫測試（紅）
+- [x] 7. 領域純函式：假日、月份組裝、個人統計
+  - [x] 7.1 撰寫測試（紅）
     - 建立 `domain/entities/duty.entity.ts`（`Duty`）
     - 建立最小骨架（`throw new Error('not implemented')`）：`domain/value-objects/holiday-calendar.vo.ts`（`isHoliday`）、`domain/entities/month-roster.builder.ts`（`buildMonthRoster`）、`domain/entities/duty-summary.calculator.ts`（`calculateDutySummary`）
     - `holiday-calendar.vo.spec.ts`：`2026-12-05`（六）、`2026-12-06`（日）→ `true`；`2026-12-07`（一）、`2026-12-25`（五）→ `false`
@@ -75,14 +75,14 @@
     - `month-roster.builder.spec.ts`：`'2026-12'` 回 31 天；12/1 為星期二；沒有班位的日子 `duties` 為空物件；同一天的一線、二線依線別索引；`staffName` 由醫師清單帶入；12/5 `holiday` 為 `true`、12/25 為 `false`
     - 只跑這三個測試檔，確認失敗原因為未實作
     - _需求：1.3、1.4、4.1、4.3_
-  - [ ] 7.2 實作（綠）
+  - [x] 7.2 實作（綠）
     - 實作三個函式；`RosterDay` 移除 `holidayName`（連帶修正使用到它的檔案，讓專案可編譯）
     - domain 不得 import `@angular/*`
     - 只跑同一組測試檔，確認全部通過
     - _需求：1.3、1.4、4.1、4.3_
 
-- [ ] 8. 本機資料層：種子載入與持久化
-  - [ ] 8.1 撰寫測試（紅）
+- [x] 8. 本機資料層：種子載入與持久化
+  - [x] 8.1 撰寫測試（紅）
     - 建立 domain：`swap-type.vo.ts`、`swap-status.vo.ts`、`audit-action.vo.ts`（enum）、`swap-request.entity.ts`、`audit-entry.entity.ts`
     - 建立最小骨架：`infrastructure/seed/seed.dto.ts`、`seed.mapper.ts`、`seed-data.loader.ts`；`infrastructure/storage/schedule-data.store.ts`（signals 宣告完成，方法體 `throw new Error('not implemented')`）
     - `seed.mapper.spec.ts`（小型假資料）：`一線` → `Line.FIRST`；`互換` → `SwapType.SWAP`；`待總醫師核准` → `SwapStatus.PENDING_CHIEF`；`duty_back` 為 `null` 保持 `null`；未知線別、未知狀態各丟 `AppError`；班位指向不存在的醫師丟 `AppError`；換班的 `duty` 為 `D999` 時原樣載入、不丟錯
@@ -94,7 +94,7 @@
       - 修改 `duties` 後 `reset()` → 回到種子內容並覆寫 `localStorage`
     - 只跑這三個測試檔，確認失敗原因為未實作
     - _需求：7.1、7.2、7.3、7.4、7.5、7.6_
-  - [ ] 8.2 實作（綠）
+  - [x] 8.2 實作（綠）
     - `angular.json` assets 加入 `{ "glob": "*.json", "input": "data", "output": "/data" }`
     - `core/config/app-settings.ts` 加入 `SCHEDULE_STORAGE_KEY = 'dutyswap.v1'`；`environment*.ts` 改為 `seedDataPath: 'data'`（`apiBaseUrl` 在任務 9 一併移除）
     - 實作 `seed.mapper`、`SeedDataLoader`（`HttpClient` 平行讀三個檔）、`ScheduleDataStore`（`initialize()` 以 `shareReplay` 只跑一次、`effect` 寫回 `localStorage`、`reset()`）
@@ -102,8 +102,8 @@
     - 只跑同一組測試檔，確認全部通過
     - _需求：7.1、7.2、7.3、7.4、7.5、7.6_
 
-- [ ] 9. 資料層切換：repository、store 與畫面調整
-  - [ ] 9.1 調整 RosterStore 測試（紅）
+- [x] 9. 資料層切換：repository、store 與畫面調整
+  - [x] 9.1 調整 RosterStore 測試（紅）
     - 更新 `roster.store.spec.ts`：mock `ListStaffUseCase`、`WatchMonthRosterUseCase`（用 `Subject` 控制推送）；移除 `GetDutySummaryUseCase` 與統計競態測試
     - 測試案例：
       - `load()` 成功 → `status` 為 `ready`、`weeks` 有 5 週
@@ -114,7 +114,7 @@
     - 建立 `watch-month-roster.use-case.ts` 最小骨架、`RosterStore` 改用新 use case（`summary` 暫時 `throw new Error('not implemented')`）
     - 只跑 `roster.store.spec.ts`，確認失敗原因為未實作
     - _需求：3.2、3.3、3.5、4.1、4.2、5.2_
-  - [ ] 9.2 實作（綠）與切換
+  - [x] 9.2 實作（綠）與切換
     - `RosterRepository` 改為只有 `watchMonth(month)`；`StaffRepository.list()` 保留
     - 實作 `StaffRepositoryImpl`、`RosterRepositoryImpl`、`AuditLogRepositoryImpl`（見設計文件「Repository 實作」）；`app.config.ts` 綁定三個抽象類別
     - `RosterStore`：`load()` 改用 `combineLatest`；`summary` 改為 `computed`（呼叫 `calculateDutySummary`）；移除 `summaryError`、`switchMap`、`toObservable`
@@ -123,7 +123,7 @@
     - 只跑 `roster.store.spec.ts` 與 `current-user.store.spec.ts`，確認全部通過；再跑 `npx ng build` 確認可編譯
     - _需求：1.3、1.4、3.2、3.3、3.5、4.1、4.2、5.1、5.2、5.3、6.2_
 
-- [ ] 10. 最終 checkpoint
+- [x] 10. 最終 checkpoint
   - 依序執行並只看彙總：`npm run format:check`、`npx ng lint`、全量 `npx ng test --watch=false`、`npx ng build`（確認輸出在 `dist/apps/web/browser`，且其中有 `data/*.json`）
   - 只啟動前端（`npx ng serve`，背景程序），不啟動後端
   - 在瀏覽器（Playwright 或手動截圖）核對：
@@ -136,3 +136,18 @@
     - 暫時改名 `data/roster.json` 讓它 404：顯示一般化錯誤訊息與重試按鈕；還原檔名後按重試成功
     - 視窗寬度 375px：月曆可水平捲動，姓名不被截斷
   - 停止所有背景程序，列出修改的檔案清單，並列出新增或更新的 ISSUE_FIXED 紀錄條目
+
+- [x] 11. 身分選單修正：加入總醫師、顯示姓名內部用 id（**待辦：等目前所有 task 完成後再做，2026-12-08 追加**）
+  - 依據 requirements.md 需求 2 的「待修正」區塊（條件 1'、2'、3'）；採 TDD（先 11.1 紅、再 11.2 綠）
+  - 先確認 `CurrentUserStore` 與 `ViewerToolbar`／`MainLayout` 的下拉目前是否已經「顯示姓名、value 為 id」，只補缺的部分
+  - [x] 11.1 撰寫測試（紅）
+    - `current-user.store.spec.ts` 新增：選 `CHIEF` → `staffId` 為 `'CHIEF'` 並寫入 `sessionStorage`，重新建立 store 後仍為 `'CHIEF'`
+    - `roster.store.spec.ts` 新增（需求 3.6、4.4）：身分為 `CHIEF` 並 `setOnlyMine(true)` → `effectiveStaffId` 為 `'CHIEF'`、`summary` 為姓名「總醫師（CHIEF）」、總 0、假日 0；`selectViewer('R1-1')` 時 `summary` 為該醫師統計（總 N / 假日 M）；`selectViewer(null)` 且 `onlyMine` 為 `false` → `summary` 為 `null`；不在醫師清單且非 `CHIEF` 的 id → `summary` 為 `null`
+    - 選項清單：`未選擇` + 8 位醫師 + 「總醫師（CHIEF）」共 10 個；選項文字為姓名、`value` 為 id（例如 `R1-1`、`CHIEF`）
+    - 只跑上述 spec 檔，確認失敗原因為未實作
+  - [x] 11.2 實作（綠）
+    - `core/config/app-settings.ts` 加入 `CHIEF_ID = 'CHIEF'`；`CurrentUserStore` 與下拉加入總醫師選項；`RosterStore.summary` 對 `CHIEF` 回傳 0 / 0（姓名「總醫師（CHIEF）」）；`ViewerToolbar` 的「只看我的班」對 `CHIEF` 維持可用；`DutySummaryCard` 能顯示 0 / 0
+    - 只跑同一組 spec 檔，確認全部通過，再跑 `npx ng build`
+    - 同步調整 `.kiro/specs/us3-swap-approval/requirements.md` 需求 1（總醫師身分已在 US-1 完成，US-3 只負責使用）與 `duty-swap-frontend-only/plan.md` Task 8 的對應描述
+  - 待確認（衝突）：你要求選總醫師時統計為 0，所以我暫定「只看我的班」對總醫師維持可用；但 US-3 需求 1.3 寫的是「停用並提示總醫師沒有班位」。實作前確認採哪一種，並同步 US-3
+  - 待確認：總醫師顯示名稱採你指定的「總醫師（CHIEF）」；US-3 與 plan.md 原寫「總醫師（示範）」，實作時統一為前者

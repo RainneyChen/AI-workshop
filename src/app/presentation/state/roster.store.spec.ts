@@ -1,66 +1,44 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Observable, Subject } from 'rxjs';
-import { GetDutySummaryUseCase } from '../../application/use-cases/get-duty-summary.use-case';
-import { GetMonthRosterUseCase } from '../../application/use-cases/get-month-roster.use-case';
 import { ListStaffUseCase } from '../../application/use-cases/list-staff.use-case';
-import { DutySummary } from '../../domain/entities/duty-summary.entity';
-import { MonthRoster, RosterDay } from '../../domain/entities/roster-day.entity';
+import { WatchMonthRosterUseCase } from '../../application/use-cases/watch-month-roster.use-case';
+import { Duty } from '../../domain/entities/duty.entity';
+import { buildMonthRoster } from '../../domain/entities/month-roster.builder';
+import { MonthRoster } from '../../domain/entities/roster-day.entity';
 import { Staff } from '../../domain/entities/staff.entity';
 import { AppError, ErrorCategory } from '../../domain/errors/app-error.error';
-import { DayOfWeek } from '../../domain/value-objects/day-of-week.vo';
 import { Line } from '../../domain/value-objects/line.vo';
 import { CurrentUserStore } from './current-user.store';
 import { RosterStore } from './roster.store';
-
-const WEEKDAYS: readonly DayOfWeek[] = [
-  DayOfWeek.SUNDAY,
-  DayOfWeek.MONDAY,
-  DayOfWeek.TUESDAY,
-  DayOfWeek.WEDNESDAY,
-  DayOfWeek.THURSDAY,
-  DayOfWeek.FRIDAY,
-  DayOfWeek.SATURDAY,
-];
 
 const STAFF: readonly Staff[] = [
   { id: 'R1-1', name: '住院醫師R1-1（虛構）', level: 'R1', line: Line.FIRST },
   { id: 'R1-2', name: '住院醫師R1-2（虛構）', level: 'R1', line: Line.FIRST },
 ];
 
-function buildRoster(): MonthRoster {
-  const days: RosterDay[] = Array.from({ length: 31 }, (_, i) => {
-    const day = i + 1;
-    return {
-      date: `2026-12-${String(day).padStart(2, '0')}`,
-      dayOfWeek: WEEKDAYS[new Date(Date.UTC(2026, 11, day)).getUTCDay()],
-      holiday: false,
-      holidayName: null,
-      duties: {},
-    };
-  });
-  return { month: '2026-12', days };
-}
+/** R1-1 有 3 個班位，其中 12/5（週六）是假日；R1-2 有 1 個。 */
+const DUTIES: readonly Duty[] = [
+  { dutyId: 'D1', date: '2026-12-01', line: Line.FIRST, staffId: 'R1-1' },
+  { dutyId: 'D2', date: '2026-12-05', line: Line.FIRST, staffId: 'R1-1' },
+  { dutyId: 'D3', date: '2026-12-10', line: Line.FIRST, staffId: 'R1-1' },
+  { dutyId: 'D4', date: '2026-12-02', line: Line.FIRST, staffId: 'R1-2' },
+];
 
-function summaryOf(staffId: string): DutySummary {
-  return { staffId, staffName: `name-${staffId}`, totalCount: 7, holidayCount: 2 };
+function rosterOf(duties: readonly Duty[]): MonthRoster {
+  return buildMonthRoster('2026-12', duties, STAFF);
 }
 
 describe('RosterStore', () => {
   let staff$: Subject<readonly Staff[]>;
   let roster$: Subject<MonthRoster>;
-  let summary$ByStaffId: Record<string, Subject<DutySummary>>;
   let currentStaffId: ReturnType<typeof signal<string | null>>;
 
   function createStore(): RosterStore {
     TestBed.configureTestingModule({
       providers: [
         { provide: ListStaffUseCase, useValue: { execute: (): Observable<readonly Staff[]> => staff$ } },
-        { provide: GetMonthRosterUseCase, useValue: { execute: (): Observable<MonthRoster> => roster$ } },
-        {
-          provide: GetDutySummaryUseCase,
-          useValue: { execute: (staffId: string): Observable<DutySummary> => summary$ByStaffId[staffId] },
-        },
+        { provide: WatchMonthRosterUseCase, useValue: { execute: (): Observable<MonthRoster> => roster$ } },
         {
           provide: CurrentUserStore,
           useValue: { staffId: currentStaffId.asReadonly(), setKnownStaffIds: (): void => undefined },
@@ -70,20 +48,22 @@ describe('RosterStore', () => {
     return TestBed.inject(RosterStore);
   }
 
+  function loadedStore(): RosterStore {
+    const store = createStore();
+    store.load();
+    staff$.next(STAFF);
+    roster$.next(rosterOf(DUTIES));
+    return store;
+  }
+
   beforeEach(() => {
     staff$ = new Subject<readonly Staff[]>();
     roster$ = new Subject<MonthRoster>();
-    summary$ByStaffId = { 'R1-1': new Subject<DutySummary>(), 'R1-2': new Subject<DutySummary>() };
     currentStaffId = signal<string | null>(null);
   });
 
   it('load 成功 → status 為 ready，weeks 有 5 週', () => {
-    const store = createStore();
-    store.load();
-    staff$.next(STAFF);
-    staff$.complete();
-    roster$.next(buildRoster());
-    roster$.complete();
+    const store = loadedStore();
 
     expect(store.status()).toBe('ready');
     expect(store.weeks()).toHaveLength(5);
@@ -114,28 +94,82 @@ describe('RosterStore', () => {
     expect(store.onlyMine()).toBe(false);
   });
 
-  it('快速切換 R1-1 再 R1-2，R1-2 先回、R1-1 後回 → 最終 summary 為 R1-2', () => {
-    const store = createStore();
+  it('selectViewer(R1-1) → summary 為總 3、假日 1', () => {
+    const store = loadedStore();
     store.selectViewer('R1-1');
-    TestBed.tick();
-    store.selectViewer('R1-2');
-    TestBed.tick();
 
-    summary$ByStaffId['R1-2'].next(summaryOf('R1-2'));
-    summary$ByStaffId['R1-1'].next(summaryOf('R1-1'));
-
-    expect(store.summary()?.staffId).toBe('R1-2');
+    expect(store.summary()).toEqual({
+      staffId: 'R1-1',
+      staffName: '住院醫師R1-1（虛構）',
+      totalCount: 3,
+      holidayCount: 1,
+    });
   });
 
-  it('selectViewer(null) → summary 為 null', () => {
-    const store = createStore();
+  it('watchMonthRoster 再推送少一個班位的班表 → summary 總班數減 1', () => {
+    const store = loadedStore();
     store.selectViewer('R1-1');
-    TestBed.tick();
-    summary$ByStaffId['R1-1'].next(summaryOf('R1-1'));
+    expect(store.summary()?.totalCount).toBe(3);
+
+    roster$.next(rosterOf(DUTIES.filter((d) => d.dutyId !== 'D3')));
+
+    expect(store.summary()?.totalCount).toBe(2);
+    expect(store.summary()?.holidayCount).toBe(1);
+  });
+
+  it('身分為 CHIEF 並 setOnlyMine(true) → effectiveStaffId 為 CHIEF，summary 為「總醫師（CHIEF）」0 / 0', () => {
+    currentStaffId.set('CHIEF');
+    const store = loadedStore();
+    store.setOnlyMine(true);
+
+    expect(store.onlyMine()).toBe(true);
+    expect(store.effectiveStaffId()).toBe('CHIEF');
+    expect(store.summary()).toEqual({
+      staffId: 'CHIEF',
+      staffName: '總醫師（CHIEF）',
+      totalCount: 0,
+      holidayCount: 0,
+    });
+  });
+
+  it('身分為 CHIEF 時 selectViewer(R1-1) 且未開「只看我的班」→ summary 為 R1-1 的統計', () => {
+    currentStaffId.set('CHIEF');
+    const store = loadedStore();
+    store.selectViewer('R1-1');
+
+    expect(store.summary()).toEqual({
+      staffId: 'R1-1',
+      staffName: '住院醫師R1-1（虛構）',
+      totalCount: 3,
+      holidayCount: 1,
+    });
+  });
+
+  it('不在醫師清單且非 CHIEF 的 id → summary 為 null', () => {
+    const store = loadedStore();
+    store.selectViewer('X-9');
+
+    expect(store.summary()).toBeNull();
+  });
+
+  it('selectViewer(null) 且 onlyMine 為 false → summary 為 null（即使目前身分為 CHIEF）', () => {
+    currentStaffId.set('CHIEF');
+    const store = loadedStore();
+    store.selectViewer('R1-1');
     expect(store.summary()?.staffId).toBe('R1-1');
 
     store.selectViewer(null);
-    TestBed.tick();
+
+    expect(store.onlyMine()).toBe(false);
+    expect(store.summary()).toBeNull();
+  });
+
+  it('selectViewer(null) → summary 為 null', () => {
+    const store = loadedStore();
+    store.selectViewer('R1-1');
+    expect(store.summary()?.staffId).toBe('R1-1');
+
+    store.selectViewer(null);
 
     expect(store.summary()).toBeNull();
   });

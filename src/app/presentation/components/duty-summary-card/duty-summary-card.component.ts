@@ -9,6 +9,4 @@ import { DutySummary } from '../../../domain/entities/duty-summary.entity';
 })
 export class DutySummaryCardComponent {
   readonly summary = input<DutySummary | null>(null);
-  /** 統計請求失敗。 */
-  readonly failed = input(false);
 }

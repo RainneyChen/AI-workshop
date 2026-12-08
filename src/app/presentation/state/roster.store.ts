@@ -1,10 +1,10 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { EMPTY, Subscription, catchError, forkJoin, switchMap, tap } from 'rxjs';
-import { GetDutySummaryUseCase } from '../../application/use-cases/get-duty-summary.use-case';
-import { GetMonthRosterUseCase } from '../../application/use-cases/get-month-roster.use-case';
+import { Subscription, combineLatest } from 'rxjs';
 import { ListStaffUseCase } from '../../application/use-cases/list-staff.use-case';
+import { WatchMonthRosterUseCase } from '../../application/use-cases/watch-month-roster.use-case';
+import { CHIEF_ID, CHIEF_NAME } from '../../core/config/app-settings';
 import { buildCalendarWeeks } from '../../domain/entities/calendar-month.entity';
+import { calculateDutySummary } from '../../domain/entities/duty-summary.calculator';
 import { DutySummary } from '../../domain/entities/duty-summary.entity';
 import { MonthRoster } from '../../domain/entities/roster-day.entity';
 import { Staff } from '../../domain/entities/staff.entity';
@@ -18,8 +18,7 @@ const UNKNOWN_ERROR_MESSAGE = '發生未預期的錯誤，請稍後再試。';
 @Injectable({ providedIn: 'root' })
 export class RosterStore {
   private readonly listStaff = inject(ListStaffUseCase);
-  private readonly getMonthRoster = inject(GetMonthRosterUseCase);
-  private readonly getDutySummary = inject(GetDutySummaryUseCase);
+  private readonly watchMonthRoster = inject(WatchMonthRosterUseCase);
   private readonly currentUser = inject(CurrentUserStore);
   private loadSubscription: Subscription | null = null;
 
@@ -30,34 +29,20 @@ export class RosterStore {
   /** null = 全部 */
   readonly viewerStaffId = signal<string | null>(null);
   readonly onlyMine = signal(false);
-  readonly summary = signal<DutySummary | null>(null);
-  /** 統計請求失敗時為 true，UI 顯示「統計暫時無法取得」。 */
-  readonly summaryError = signal(false);
 
   readonly effectiveStaffId = computed(() => (this.onlyMine() ? this.currentUser.staffId() : this.viewerStaffId()));
   readonly weeks = computed(() => buildCalendarWeeks(this.roster()?.days ?? []));
+  readonly summary = computed<DutySummary | null>(() => {
+    const staffId = this.effectiveStaffId();
+    const roster = this.roster();
+    if (staffId === CHIEF_ID) {
+      return { staffId: CHIEF_ID, staffName: CHIEF_NAME, totalCount: 0, holidayCount: 0 };
+    }
+    const member = staffId === null ? undefined : this.staff().find((s) => s.id === staffId);
+    return member === undefined || roster === null ? null : calculateDutySummary(roster.days, member);
+  });
 
   constructor() {
-    toObservable(this.effectiveStaffId)
-      .pipe(
-        tap(() => {
-          this.summary.set(null);
-          this.summaryError.set(false);
-        }),
-        switchMap((staffId) =>
-          staffId === null
-            ? EMPTY
-            : this.getDutySummary.execute(staffId).pipe(
-                catchError(() => {
-                  this.summaryError.set(true);
-                  return EMPTY;
-                }),
-              ),
-        ),
-        takeUntilDestroyed(),
-      )
-      .subscribe((summary) => this.summary.set(summary));
-
     effect(() => {
       if (this.currentUser.staffId() === null && this.onlyMine()) {
         this.onlyMine.set(false);
@@ -65,14 +50,14 @@ export class RosterStore {
     });
   }
 
-  /** 平行取得 staff 與 roster；失敗設 error。 */
+  /** 取得醫師清單並訂閱班表；失敗設 error。重複呼叫會先取消前一次訂閱。 */
   load(): void {
     this.loadSubscription?.unsubscribe();
     this.status.set('loading');
     this.error.set(null);
-    this.loadSubscription = forkJoin({
+    this.loadSubscription = combineLatest({
       staff: this.listStaff.execute(),
-      roster: this.getMonthRoster.execute(),
+      roster: this.watchMonthRoster.execute(),
     }).subscribe({
       next: ({ staff, roster }) => {
         this.staff.set(staff);

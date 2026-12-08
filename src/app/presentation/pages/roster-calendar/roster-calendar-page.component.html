@@ -20,7 +20,7 @@
     (onlyMineChange)="store.setOnlyMine($event)"
   />
   @if (store.effectiveStaffId() !== null) {
-    <app-duty-summary-card class="summary" [summary]="store.summary()" [failed]="store.summaryError()" />
+    <app-duty-summary-card class="summary" [summary]="store.summary()" />
   }
   <app-calendar-grid class="grid" [weeks]="store.weeks()" [highlightStaffId]="store.effectiveStaffId()" />
 }

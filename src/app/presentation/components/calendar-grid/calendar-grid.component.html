@@ -14,9 +14,6 @@
             @if (cell) {
               <td [class.holiday]="cell.holiday" [attr.aria-label]="cell.ariaLabel">
                 <div class="day-number">{{ cell.dayNumber }}</div>
-                @if (cell.holidayName) {
-                  <div class="holiday-name">{{ cell.holidayName }}</div>
-                }
                 @for (slot of cell.slots; track slot.lineLabel) {
                   <div class="slot" [class.highlighted]="slot.highlighted" [class.dimmed]="slot.dimmed">
                     <span class="line">{{ slot.lineLabel }}</span>
