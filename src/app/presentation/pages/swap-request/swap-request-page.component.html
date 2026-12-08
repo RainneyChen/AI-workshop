@@ -14,13 +14,106 @@
       <a routerLink="/roster">回月曆</a>
     </div>
   }
+  @case ('submitted') {
+    <div #confirmation class="confirmation" role="status" tabindex="-1">
+      <p class="confirmation-text">
+        已送出申請 {{ store.submittedSwap()?.id }}，目前狀態：{{ submittedStatusLabel() }}
+      </p>
+      <a routerLink="/roster">回月曆</a>
+    </div>
+  }
   @case ('ready') {
     <section class="request" aria-label="換班申請">
       <div class="toolbar">
         <a routerLink="/roster">取消</a>
       </div>
-      <p class="field-line">申請人：{{ requesterName() }}</p>
+      <p class="field-line">申請人：{{ requesterName() }}（固定，不可更改）</p>
       <p class="field-line">要換出的班位：{{ dutyLabel() }}</p>
+
+      <form class="swap-form" novalidate (submit)="onSubmit($event)">
+        <fieldset class="field">
+          <legend>換班類型 <span class="required">（必填）</span></legend>
+          @for (type of swapTypes; track type) {
+            <label class="radio">
+              <input
+                type="radio"
+                name="swap-type"
+                [value]="type"
+                [checked]="store.type() === type"
+                (change)="onTypeChange(type)"
+              />
+              {{ swapTypeLabels[type] }}
+            </label>
+          }
+        </fieldset>
+
+        <div class="field">
+          <label for="swap-target">對象 <span class="required">（必填）</span></label>
+          <select id="swap-target" required aria-required="true" (change)="onTargetChange($event)">
+            <option value="" [selected]="store.targetId() === null">請選擇</option>
+            @for (member of store.targetOptions(); track member.id) {
+              <option [value]="member.id" [selected]="store.targetId() === member.id">{{ member.name }}</option>
+            }
+          </select>
+        </div>
+
+        @if (store.type() === SwapType.SWAP) {
+          <div class="field">
+            <label for="swap-duty-back">對方要換給我的班位 <span class="required">（必填）</span></label>
+            <select
+              id="swap-duty-back"
+              required
+              aria-required="true"
+              [disabled]="store.targetId() === null"
+              aria-describedby="swap-duty-back-hint"
+              (change)="onDutyBackChange($event)"
+            >
+              <option value="" [selected]="store.dutyBackId() === null">請選擇</option>
+              @for (option of store.dutyBackOptions(); track option.dutyId) {
+                <option [value]="option.dutyId" [selected]="store.dutyBackId() === option.dutyId">
+                  {{ dutyText(option) }}
+                </option>
+              }
+            </select>
+            @if (store.targetId() === null) {
+              <span id="swap-duty-back-hint" class="hint">請先選擇對象</span>
+            }
+          </div>
+        }
+
+        <div class="field">
+          <label for="swap-reason">原因 <span class="required">（必填）</span></label>
+          <textarea
+            id="swap-reason"
+            rows="3"
+            required
+            aria-required="true"
+            aria-describedby="swap-reason-count"
+            [attr.maxlength]="reasonMaxLength"
+            [value]="store.reason()"
+            (input)="onReasonInput($event)"
+          ></textarea>
+          <span id="swap-reason-count" class="hint">{{ store.reason().length }} / {{ reasonMaxLength }}</span>
+        </div>
+
+        <button type="submit" class="submit" [disabled]="!store.canSubmit()">送出申請</button>
+      </form>
+
+      @if (store.violations().length > 0) {
+        <div #violationList class="violations" role="alert" tabindex="-1">
+          <h3 class="violations-title">無法送出申請，請修改後重送</h3>
+          <ul>
+            @for (violation of store.violations(); track $index) {
+              <li>
+                <strong>{{ ruleName(violation) }}</strong>：{{ violation.message }}
+                @if (violation.dates.length > 0) {
+                  <span class="violation-dates">（日期：{{ datesText(violation) }}）</span>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      }
     </section>
   }
 }
