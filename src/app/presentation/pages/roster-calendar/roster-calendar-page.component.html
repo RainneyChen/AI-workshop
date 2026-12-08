@@ -22,5 +22,11 @@
   @if (store.effectiveStaffId() !== null) {
     <app-duty-summary-card class="summary" [summary]="store.summary()" />
   }
-  <app-calendar-grid class="grid" [weeks]="store.weeks()" [highlightStaffId]="store.effectiveStaffId()" />
+  <app-calendar-grid
+    class="grid"
+    [weeks]="store.weeks()"
+    [highlightStaffId]="store.effectiveStaffId()"
+    [selectableStaffId]="selectableStaffId()"
+    (dutySelected)="onDutySelected($event)"
+  />
 }

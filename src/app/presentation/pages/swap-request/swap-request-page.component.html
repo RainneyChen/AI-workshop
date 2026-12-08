@@ -1,0 +1,26 @@
+<h2 class="page-title">申請換班</h2>
+
+@switch (store.phase()) {
+  @case ('loading') {
+    <p role="status">載入中…</p>
+  }
+  @case ('unavailable') {
+    <div class="state" role="status">
+      @if (store.unavailableReason() === UnavailableReason.NO_IDENTITY) {
+        <p>請先選擇住院醫師身分</p>
+      } @else {
+        <p>找不到可申請的班位</p>
+      }
+      <a routerLink="/roster">回月曆</a>
+    </div>
+  }
+  @case ('ready') {
+    <section class="request" aria-label="換班申請">
+      <div class="toolbar">
+        <a routerLink="/roster">取消</a>
+      </div>
+      <p class="field-line">申請人：{{ requesterName() }}</p>
+      <p class="field-line">要換出的班位：{{ dutyLabel() }}</p>
+    </section>
+  }
+}

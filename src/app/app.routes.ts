@@ -14,6 +14,13 @@ export const routes: Routes = [
             (m) => m.RosterCalendarPageComponent,
           ),
       },
+      {
+        path: 'swap/new',
+        loadComponent: () =>
+          import('./presentation/pages/swap-request/swap-request-page.component').then(
+            (m) => m.SwapRequestPageComponent,
+          ),
+      },
     ],
   },
 ];

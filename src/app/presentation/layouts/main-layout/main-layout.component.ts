@@ -1,9 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { LoadingService } from '../../../infrastructure/services/loading.service';
 import { CurrentUserStore } from '../../state/current-user.store';
 import { buildIdentityOptions } from '../../state/identity-options';
-import { RosterStore } from '../../state/roster.store';
+import { StaffStore } from '../../state/staff.store';
+
+const SWAP_REQUEST_PATH = '/swap/new';
 
 @Component({
   selector: 'app-main-layout',
@@ -12,13 +16,28 @@ import { RosterStore } from '../../state/roster.store';
   styleUrl: './main-layout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MainLayoutComponent {
+export class MainLayoutComponent implements OnInit {
   private readonly currentUser = inject(CurrentUserStore);
-  private readonly rosterStore = inject(RosterStore);
+  private readonly staffStore = inject(StaffStore);
+  private readonly router = inject(Router);
   protected readonly loading = inject(LoadingService);
 
-  protected readonly identityOptions = computed(() => buildIdentityOptions(this.rosterStore.staff()));
+  private readonly currentUrl = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  protected readonly identityOptions = computed(() => buildIdentityOptions(this.staffStore.staff()));
   protected readonly currentStaffId = this.currentUser.staffId;
+  /** 申請頁開啟時鎖定身分下拉。 */
+  protected readonly identityLocked = computed(() => this.currentUrl().split(/[?#]/)[0] === SWAP_REQUEST_PATH);
+
+  ngOnInit(): void {
+    this.staffStore.load();
+  }
 
   protected onIdentityChange(event: Event): void {
     const value = (event.target as HTMLSelectElement).value;
