@@ -40,8 +40,24 @@ export function evaluateSwap(state: ScheduleState, draft: SwapDraft, baseDate: s
   const duty = dutyById.get(draft.dutyId);
   const dutyBack = isSwap ? dutyById.get(draft.dutyBackId) : undefined;
 
-  // 規則 1、2：班號存在、持有人（不通過就不再檢查其他規則）
+  // 規則 0、1、2：當事人、班號存在、持有人（不通過就不再檢查其他規則）
   const basicViolations: RuleViolation[] = [];
+  for (const partyId of [draft.requesterId, draft.targetId]) {
+    if (!staffById.has(partyId)) {
+      basicViolations.push({
+        code: RuleCode.STAFF_NOT_FOUND,
+        message: `醫師 ${partyId} 不存在`,
+        dates: [],
+      });
+    }
+  }
+  if (draft.requesterId === draft.targetId) {
+    basicViolations.push({
+      code: RuleCode.SAME_STAFF,
+      message: `申請人與對象不能是同一人（${nameOf(draft.requesterId)}）`,
+      dates: [],
+    });
+  }
   if (!duty) {
     basicViolations.push({
       code: RuleCode.DUTY_NOT_FOUND,
@@ -134,10 +150,13 @@ export function evaluateSwap(state: ScheduleState, draft: SwapDraft, baseDate: s
     }
   }
 
-  // 規則 6：月超過上限（只有代班的對象會觸發）
+  // 規則 6：月超過上限（只有代班的對象會觸發；只算被接手班位同年月的班）
   const monthlyLimit: RuleViolation[] = [];
   if (!isSwap) {
-    const total = swappedDuties.filter((current) => current.staffId === draft.targetId).length;
+    const yearMonth = duty.date.slice(0, 7);
+    const total = swappedDuties.filter(
+      (current) => current.staffId === draft.targetId && current.date.slice(0, 7) === yearMonth,
+    ).length;
     if (total > MONTHLY_DUTY_LIMIT) {
       const month = Number(duty.date.split('-')[1]);
       monthlyLimit.push({
