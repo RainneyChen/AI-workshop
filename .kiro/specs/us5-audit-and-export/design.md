@@ -102,7 +102,7 @@ export class FileDownloadService {
 export interface AuditRowView {
   readonly key: string;                       // 排序後的穩定識別：`${swapId}-${index}`
   readonly at: string;
-  readonly actorName: string;                 // StaffStore.nameOf；CHIEF → '總醫師（示範）'
+  readonly actorName: string;                 // StaffStore.nameOf；CHIEF → '總醫師（CHIEF）'
   readonly swapId: string;
   readonly actionLabel: string;               // AUDIT_ACTION_LABELS
   readonly beforeText: string;                // 狀態中文；null → '（無）'
@@ -130,7 +130,7 @@ export class AuditStore {
 異動紀錄                                 [匯出班表（CSV）]
 ┌─────────────────┬────────────┬────┬────┬────────┬────────┬───────────────────────┐
 │ 時間              │ 身分        │ 申請 │ 動作 │ 前一狀態 │ 後一狀態 │ 班位異動                │
-│ 2026-12-07 15:10 │ 總醫師（示範）│ SW02│ 核准 │ 待總醫師核准│ 已核准  │ 12/10（四）一線：…→…     │
+│ 2026-12-07 15:10 │ 總醫師（CHIEF）│ SW02│ 核准 │ 待總醫師核准│ 已核准  │ 12/10（四）一線：…→…     │
 │ 2026-12-07 15:05 │ 住院醫師R2-1 │ SW02│ 同意 │ 待對方同意 │ 待總醫師核准│                       │
 └─────────────────┴────────────┴────┴────┴────────┴────────┴───────────────────────┘
 ```
@@ -152,7 +152,7 @@ TDD，只用範例測試。期望值已用種子資料與日曆計算確認（20
 | `sortAuditEntries` | `at` 為 `10:00`、`15:00`（先寫入）、`15:00`（後寫入）→ 順序為後寫入的 15:00、先寫入的 15:00、10:00；不修改輸入；空陣列 → 空 | 必要（TDD） |
 | `buildRosterCsv`（種子班表經 `buildMonthRoster` 組出） | 開頭為 `\uFEFF日期,星期,一線,二線\r\n`；以 `\r\n` 切開後共 1 標題 + 31 資料 + 1 個結尾空字串；第二列為 `2026-12-01,星期二,住院醫師R1-2（虛構）,住院醫師R4-1（虛構）`；最後一列為 `2026-12-31,星期四,住院醫師R1-2（虛構）,住院醫師R3-2（虛構）`。自訂：沒有班位的日子 → `2026-12-02,星期三,,`；姓名 `王,小明` → `"王,小明"`；姓名 `他說"好"` → `"他說""好"""`；套用 `SW02`（`applySwap`）後 12/10 列為 `2026-12-10,星期四,住院醫師R2-1（虛構）,住院醫師R4-1（虛構）` | 必要（TDD） |
 | `csvFilename` | `'2026-12'` → `'roster-2026-12.csv'` | 併入上列 |
-| `AuditStore`（假 repository、假 `StaffStore`、假 `ExportRosterCsvUseCase`、假 `FileDownloadService`） | 空紀錄 → `rows` 為空；建立紀錄（`before` 為 `null`）→ `beforeText` 為 `'（無）'`、`afterText` 為 `'待對方同意'`、`actionLabel` 為 `'建立'`；`actorId` 為 `CHIEF` → `actorName` 為 `'總醫師（示範）'`；核准紀錄含 D019 的 `dutyChange`（R1-2 → R2-1）→ `changeTexts` 為 `['12/10（四）一線：住院醫師R1-2（虛構） → 住院醫師R2-1（虛構）']`；其他動作 `changeTexts` 為空；兩筆時間相同 → 後寫入的在前；`exportCsv()` 成功 → `download` 以 `'roster-2026-12.csv'` 與用例回傳的內容被呼叫、`exportError` 為 false；用例失敗 → `download` 沒被呼叫、`exportError` 為 true | 必要（TDD） |
+| `AuditStore`（假 repository、假 `StaffStore`、假 `ExportRosterCsvUseCase`、假 `FileDownloadService`） | 空紀錄 → `rows` 為空；建立紀錄（`before` 為 `null`）→ `beforeText` 為 `'（無）'`、`afterText` 為 `'待對方同意'`、`actionLabel` 為 `'建立'`；`actorId` 為 `CHIEF` → `actorName` 為 `'總醫師（CHIEF）'`；核准紀錄含 D019 的 `dutyChange`（R1-2 → R2-1）→ `changeTexts` 為 `['12/10（四）一線：住院醫師R1-2（虛構） → 住院醫師R2-1（虛構）']`；其他動作 `changeTexts` 為空；兩筆時間相同 → 後寫入的在前；`exportCsv()` 成功 → `download` 以 `'roster-2026-12.csv'` 與用例回傳的內容被呼叫、`exportError` 為 false；用例失敗 → `download` 沒被呼叫、`exportError` 為 true | 必要（TDD） |
 | `FileDownloadService`、頁面接線 | 由 checkpoint 在瀏覽器驗證 | 不另寫 |
 | 元件（表格、按鈕） | TestBed | 選填 `*` |
 | E2E（Playwright） | 匯出下載的檔案前三個位元組為 `EF BB BF`；紀錄頁出現操作後的紀錄 | 選填 `*` |

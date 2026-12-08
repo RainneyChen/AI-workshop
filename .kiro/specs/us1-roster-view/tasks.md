@@ -149,5 +149,4 @@
     - `core/config/app-settings.ts` 加入 `CHIEF_ID = 'CHIEF'`；`CurrentUserStore` 與下拉加入總醫師選項；`RosterStore.summary` 對 `CHIEF` 回傳 0 / 0（姓名「總醫師（CHIEF）」）；`ViewerToolbar` 的「只看我的班」對 `CHIEF` 維持可用；`DutySummaryCard` 能顯示 0 / 0
     - 只跑同一組 spec 檔，確認全部通過，再跑 `npx ng build`
     - 同步調整 `.kiro/specs/us3-swap-approval/requirements.md` 需求 1（總醫師身分已在 US-1 完成，US-3 只負責使用）與 `duty-swap-frontend-only/plan.md` Task 8 的對應描述
-  - 待確認（衝突）：你要求選總醫師時統計為 0，所以我暫定「只看我的班」對總醫師維持可用；但 US-3 需求 1.3 寫的是「停用並提示總醫師沒有班位」。實作前確認採哪一種，並同步 US-3
-  - 待確認：總醫師顯示名稱採你指定的「總醫師（CHIEF）」；US-3 與 plan.md 原寫「總醫師（示範）」，實作時統一為前者
+

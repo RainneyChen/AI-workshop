@@ -33,7 +33,7 @@
     - `audit.store.spec.ts`（假 `AuditLogRepository`、`StaffStore`、`ExportRosterCsvUseCase`、`FileDownloadService`）：
       - 沒有紀錄 → `rows()` 為空
       - 建立紀錄（`before` 為 `null`）→ `beforeText` 為 `'（無）'`、`afterText` 為 `'待對方同意'`、`actionLabel` 為 `'建立'`
-      - `actorId` 為 `CHIEF` → `actorName` 為 `'總醫師（示範）'`；`R2-1` → `'住院醫師R2-1（虛構）'`
+      - `actorId` 為 `CHIEF` → `actorName` 為 `'總醫師（CHIEF）'`；`R2-1` → `'住院醫師R2-1（虛構）'`
       - 核准紀錄含 D019 的 `dutyChange`（2026-12-10、一線、R1-2 → R2-1）→ `changeTexts` 為 `['12/10（四）一線：住院醫師R1-2（虛構） → 住院醫師R2-1（虛構）']`；同意紀錄的 `changeTexts` 為空
       - 兩筆 `at` 相同 → 後寫入的在前
       - `exportCsv()` 成功 → `download` 被呼叫一次，參數為 `'roster-2026-12.csv'` 與用例回傳的內容；`exportError()` 為 false
@@ -67,7 +67,7 @@
   - 只啟動前端（`npx ng serve`，背景程序），先清除 `localStorage['dutyswap.v1']` 重新載入，在瀏覽器核對：
     - 導覽列有「異動紀錄」；身分「未選擇」也能開頁；一開始顯示「目前沒有異動紀錄」
     - 身分 R2-2 申請 12/20 一線代班給 R1-1（US-2）→ 紀錄頁出現一筆「建立」，前一狀態「（無）」、後一狀態「待對方同意」、身分為 R2-2、時間為 `2026-12-07` 加實際時間
-    - 依 US-3 流程：R2-1 同意 `SW02`、總醫師核准 `SW02` → 紀錄頁新增「同意」與「核准」；核准列有班位異動兩行（12/10 一線 R1-2 → R2-1；12/19 一線 R2-1 → R1-2）；身分顯示「總醫師（示範）」；最新的在最上面
+    - 依 US-3 流程：R2-1 同意 `SW02`、總醫師核准 `SW02` → 紀錄頁新增「同意」與「核准」；核准列有班位異動兩行（12/10 一線 R1-2 → R2-1；12/19 一線 R2-1 → R1-2）；身分顯示「總醫師（CHIEF）」；最新的在最上面
     - 對 `SW01` 核准失敗（US-3 的步驟）→ 紀錄頁沒有新增紀錄；被拒絕的操作也沒有
     - 重新整理後紀錄仍在；`localStorage['dutyswap.v1']` 的 `audit` 內容一致
     - 按「匯出班表（CSV）」：下載 `roster-2026-12.csv`；用位元組檢視（例如 PowerShell `[System.IO.File]::ReadAllBytes` 取前三個位元組）確認是 `EF BB BF`；用 Excel 或記事本開啟，中文不亂碼；共 32 行（標題 + 31 天）；12/10 一線是 `住院醫師R2-1（虛構）`（已核准的 `SW02` 反映在內）
