@@ -190,6 +190,83 @@ describe('evaluateSwap', () => {
   it('⑱ R2-2 的 D029（12/15）與 R1-2 的 D033（12/17）互換 → 通過（先換掉 12/15 就解除既有連班）', () => {
     expect(evaluate(swapDraft('R2-2', 'D029', 'R1-2', 'D033'))).toEqual([]);
   });
+
+  describe('月上限只算被接手班位的同一個月', () => {
+    const JAN_DUTY: Duty = { dutyId: 'J01', date: '2027-01-15', line: Line.FIRST, staffId: 'R1-1' };
+
+    it('⑲ R1-1 把 1 月的班代班給 R2-1（12 月已有 8 班、1 月 0 班）→ 通過', () => {
+      const state: ScheduleState = { staff: SEED_STAFF, duties: [...SEED_DUTIES, JAN_DUTY] };
+
+      expect(evaluate(coverDraft('R1-1', 'J01', 'R2-1'), state)).toEqual([]);
+    });
+
+    it('⑳ R1-2 把 D041（12/21）代班給 R1-1（12 月 7 班，另有 1 月 2 班）→ 通過，1 月的班不計入', () => {
+      const janDuties: readonly Duty[] = [
+        { dutyId: 'J02', date: '2027-01-10', line: Line.FIRST, staffId: 'R1-1' },
+        { dutyId: 'J03', date: '2027-01-20', line: Line.FIRST, staffId: 'R1-1' },
+      ];
+      const state: ScheduleState = { staff: SEED_STAFF, duties: [...SEED_DUTIES, ...janDuties] };
+
+      expect(evaluate(coverDraft('R1-2', 'D041', 'R1-1'), state)).toEqual([]);
+    });
+
+    it('㉑ R2-1 在 1 月已有 8 班，再接手 1 月的班 → MONTHLY_LIMIT_EXCEEDED，訊息為 1 月 9 班', () => {
+      const r21Jan: Duty[] = [3, 6, 9, 12, 18, 21, 24, 27].map((day, i) => ({
+        dutyId: `JR${i}`,
+        date: `2027-01-${String(day).padStart(2, '0')}`,
+        line: Line.FIRST,
+        staffId: 'R2-1',
+      }));
+      const state: ScheduleState = { staff: SEED_STAFF, duties: [...SEED_DUTIES, ...r21Jan, JAN_DUTY] };
+
+      const violations = evaluate(coverDraft('R1-1', 'J01', 'R2-1'), state);
+
+      expect(summarize(violations)).toEqual([{ code: RuleCode.MONTHLY_LIMIT_EXCEEDED, dates: ['2027-01-15'] }]);
+      expect(violations[0].message).toContain('1 月');
+      expect(violations[0].message).toContain('9');
+    });
+  });
+
+  describe('當事人檢查', () => {
+    it('㉒ R1-1 把 D017 代班給自己 → 只有 SAME_STAFF，訊息含姓名', () => {
+      const violations = evaluate(coverDraft('R1-1', 'D017', 'R1-1'));
+
+      expect(summarize(violations)).toEqual([{ code: RuleCode.SAME_STAFF, dates: [] }]);
+      expect(violations[0].message).toContain(nameOf('R1-1'));
+    });
+
+    it('㉓ R1-1 的 D017 與自己的 D003 互換 → 只有 SAME_STAFF', () => {
+      const violations = evaluate(swapDraft('R1-1', 'D017', 'R1-1', 'D003'));
+
+      expect(summarize(violations)).toEqual([{ code: RuleCode.SAME_STAFF, dates: [] }]);
+    });
+
+    it('㉔ 對象 R9-9 不在人員名單 → 只有 STAFF_NOT_FOUND，訊息含 R9-9', () => {
+      const violations = evaluate(coverDraft('R1-1', 'D017', 'R9-9'));
+
+      expect(summarize(violations)).toEqual([{ code: RuleCode.STAFF_NOT_FOUND, dates: [] }]);
+      expect(violations[0].message).toContain('R9-9');
+    });
+
+    it('㉕ 申請人 X9 不存在、班號 D017 屬於 R1-1 → STAFF_NOT_FOUND 在前、NOT_DUTY_OWNER 在後', () => {
+      const violations = evaluate(coverDraft('X9', 'D017', 'R1-2'));
+
+      expect(violations.map((v) => v.code)).toEqual([RuleCode.STAFF_NOT_FOUND, RuleCode.NOT_DUTY_OWNER]);
+      expect(violations[0].message).toContain('X9');
+    });
+
+    it('㉖ 申請人與對象都不存在 → 兩筆 STAFF_NOT_FOUND，申請人在前', () => {
+      const violations = evaluate(coverDraft('X8', 'D999', 'X9'));
+
+      expect(violations.map((v) => v.code)).toEqual([
+        RuleCode.STAFF_NOT_FOUND,
+        RuleCode.STAFF_NOT_FOUND,
+        RuleCode.DUTY_NOT_FOUND,
+      ]);
+      expect(violations[0].message).toContain('X8');
+      expect(violations[1].message).toContain('X9');
+    });
+  });
 });
 
 describe('toSwapDraft', () => {

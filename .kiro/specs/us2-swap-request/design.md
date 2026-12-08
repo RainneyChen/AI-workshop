@@ -126,9 +126,9 @@ export type SwapDraft =
 export const MONTHLY_DUTY_LIMIT = 8;
 ```
 
-`SwapRequest`（US-1 已定義）以 `type`、`dutyId`、`dutyBackId` 欄位相容 `SwapDraft`，可直接傳給 `evaluateSwap`。但 US-1 的 `SwapRequest` 不是 union（`dutyBackId: string | null`），US-3 核准與 US-6 檢查從 repository 取出的 `SwapRequest` 在型別上不能直接傳入。因此 `swap-draft.entity.ts` 另匯出 `toSwapDraft(swap: SwapRequest): SwapDraft`：互換取 `dutyBackId`，代班固定為 `null`；若互換的 `dutyBackId` 為 `null`（種子與本用例產生的資料都不會出現，只可能是手動改壞的 `localStorage`），不丟例外，以空字串帶入，讓規則 1 回報為不存在的班號。US-1 的 `SwapRequest` 不改。US-3、US-6 呼叫 `evaluateSwap` 前先經過 `toSwapDraft`。申請人等於對象由 `SwapRequestStore.targetOptions` 排除，`evaluateSwap` 不另處理。
+`SwapRequest`（US-1 已定義）以 `type`、`dutyId`、`dutyBackId` 欄位相容 `SwapDraft`，可直接傳給 `evaluateSwap`。但 US-1 的 `SwapRequest` 不是 union（`dutyBackId: string | null`），US-3 核准與 US-6 檢查從 repository 取出的 `SwapRequest` 在型別上不能直接傳入。因此 `swap-draft.entity.ts` 另匯出 `toSwapDraft(swap: SwapRequest): SwapDraft`：互換取 `dutyBackId`，代班固定為 `null`；若互換的 `dutyBackId` 為 `null`（種子與本用例產生的資料都不會出現，只可能是手動改壞的 `localStorage`），不丟例外，以空字串帶入，讓規則 1 回報為不存在的班號。US-1 的 `SwapRequest` 不改。US-3、US-6 呼叫 `evaluateSwap` 前先經過 `toSwapDraft`。申請人等於對象在畫面上由 `SwapRequestStore.targetOptions` 排除；`evaluateSwap` 仍在步驟 0 檢查一次（`SAME_STAFF`），擋下被改壞的 `localStorage` 資料。
 
-月上限檢查（步驟 8）數的是 `state.duties` 中該醫師的全部班位，不依月份篩選。目前資料只有 2026 年 12 月，所以等同「12 月總班數」；日後若資料跨月，要先改成依月份篩選。
+月上限檢查（步驟 8）只數複本中該醫師「與被接手班位同年月」的班位（`date.slice(0, 7)` 相同），其他月份不計入。
 
 ### 連續值班偵測
 
@@ -144,14 +144,15 @@ export function findConsecutiveDutyPairs(duties: readonly Duty[], staffId: strin
 
 `evaluateSwap(state, draft, baseDate): readonly RuleViolation[]`，不修改 `state`。
 
+0. **當事人**：`requesterId`、`targetId` 不在 `state.staff` 的，依申請人、對象順序各產生一筆 `STAFF_NOT_FOUND`（`dates` 為空）；`requesterId === targetId` 產生一筆 `SAME_STAFF`（`dates` 為空）。
 1. **班號存在**：找 `dutyId`；互換時也找 `dutyBackId`。找不到的每個班號產生一筆 `DUTY_NOT_FOUND`。
 2. **持有人**：`duty.staffId !== requesterId` 產生 `NOT_DUTY_OWNER`；互換時 `dutyBack.staffId !== targetId` 也產生。
-3. 步驟 1、2 有任何違規就直接回傳，不做後續檢查。
+3. 步驟 0～2 有任何違規就直接回傳（依產生順序：`STAFF_NOT_FOUND`、`SAME_STAFF`、`DUTY_NOT_FOUND`、`NOT_DUTY_OWNER`），不做後續檢查。
 4. **跨線別**：`target` 的線別必須等於 `duty.line`；互換時 `requester` 的線別必須等於 `dutyBack.line`。日期欄放該班位日期。
 5. **過去日期**：每個涉及的班位，`date <= baseDate`（字串比較，格式固定；基準日當天也算過去）產生 `PAST_DATE`。
 6. **套用到複本**：複本中 `duty` 的持有人改為 `target`；互換時 `dutyBack` 改為 `requester`。
 7. **連續值班**：在步驟 6 的複本（換班生效後的班表）中，對申請人與對象兩位當事人（代班也兩位都檢查），各自呼叫 `findConsecutiveDutyPairs(複本班位, 他的編號)`，他個人班表中每一對相差 ≤ 1 天的班位產生一筆 `CONSECUTIVE_DUTY`，日期為兩個班位日期由小到大。判斷的是整份個人班表，不論連續是換班前就存在還是換班造成的：當事人換班後只要還有任何連續，就不能送出，要先處理掉既有的連班（總醫師的規定）。因為看的是換班後的班表，他換出去的班位已不在其中（例如 A 的 12/9 與 B 的 12/10 互換，換完 A 只有 12/10、B 只有 12/9，都沒有連班，所以通過）。違規訊息區分兩種：這一對含新取得的班位 → 「換班後會在…連續值班」；兩個班位都是他原有的 → 「換班後仍有…連續值班（換班前就存在，請先換掉其中一班）」。兩者的 `code` 相同。
-8. **月超過 8 班**：只檢查代班的 target（互換不改變總數）。複本中 target 的班位數 `> MONTHLY_DUTY_LIMIT` 產生 `MONTHLY_LIMIT_EXCEEDED`。
+8. **月超過 8 班**：只檢查代班的 target（同月份互換不改變總數）。複本中 target 在 `duty` 同年月的班位數 `> MONTHLY_DUTY_LIMIT` 產生 `MONTHLY_LIMIT_EXCEEDED`，訊息中的月份取自 `duty.date`。
 
 回傳順序固定為步驟 4、5、7、8 產生的順序；同一規則內依 `dates[0]`（沒有日期的排在前）遞增，日期相同時維持產生順序。這與 US-6 的排序一致，也讓測試與畫面穩定。例如 `SW01` 的兩筆 `CONSECUTIVE_DUTY`，R1-2（12/9、12/10）排在 R1-1（12/17、12/18）前面。
 
@@ -159,6 +160,8 @@ export function findConsecutiveDutyPairs(duties: readonly Duty[], staffId: strin
 
 | 規則 | message 範例 |
 |---|---|
+| `STAFF_NOT_FOUND` | `醫師 R9-9 不存在` |
+| `SAME_STAFF` | `申請人與對象不能是同一人（住院醫師R1-1（虛構））` |
 | `DUTY_NOT_FOUND` | `班號 D999 不存在` |
 | `NOT_DUTY_OWNER` | `班號 D019 目前屬於 住院醫師R1-2（虛構），不是 住院醫師R1-1（虛構）` |
 | `CROSS_LINE` | `住院醫師R3-1（虛構）屬於二線，不能接手 12/11 的一線班位` |
