@@ -117,6 +117,7 @@
   - [x] 9.2 實作（綠）與切換
     - `RosterRepository` 改為只有 `watchMonth(month)`；`StaffRepository.list()` 保留
     - 實作 `StaffRepositoryImpl`、`RosterRepositoryImpl`、`AuditLogRepositoryImpl`（見設計文件「Repository 實作」）；`app.config.ts` 綁定三個抽象類別
+    - 註記（2026-12-08）：此處的 `AuditLogRepository.add` 回傳冷的 `Observable<void>`（`defer`）。US-2 任務 3 會把它改為同步 `void`（不訂閱就不會寫入，會讓異動紀錄靜默遺失）；`watchAll()` 不變。本任務已完成，勾選狀態不改
     - `RosterStore`：`load()` 改用 `combineLatest`；`summary` 改為 `computed`（呼叫 `calculateDutySummary`）；移除 `summaryError`、`switchMap`、`toObservable`
     - 刪除 `application/dto/`、`infrastructure/api/`、`infrastructure/repositories/dto-enum.parser.ts`、`get-duty-summary.use-case.ts`、`get-month-roster.use-case.ts`、`proxy.conf.json`；`angular.json` 移除 `proxyConfig`；`environment*.ts` 移除 `apiBaseUrl`
     - 畫面調整：`CalendarGrid` 的 `aria-label` 與假日樣式不再讀 `holidayName`、不顯示假日名稱；`DutySummaryCard` 移除「統計暫時無法取得」狀態

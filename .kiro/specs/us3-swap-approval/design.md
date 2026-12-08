@@ -125,13 +125,13 @@ export class ProcessSwapActionUseCase {
 
 1. `swapRepository.getById(swapId)`，找不到回 `NOT_FOUND`。
 2. `transition(swap, action, actorId)`，失敗回 `TRANSITION`，什麼都不寫。
-3. 若動作為 `APPROVE`：以 `StaffRepository.getAll()`、`DutyRepository.getAll()` 組 `ScheduleState`，`evaluateSwap(state, swap, BASE_DATE)`；有違規回 `RULES`，什麼都不寫。通過則 `applySwap` 取得新班表與 `changes`，`dutyRepository.update(被改的班位)`。
+3. 若動作為 `APPROVE`：以 `StaffRepository.getAll()`、`DutyRepository.getAll()` 組 `ScheduleState`，`evaluateSwap(state, toSwapDraft(swap), BASE_DATE)`（`toSwapDraft` 由 US-2 提供，把 `SwapRequest` 窄化成 `SwapDraft` union）；有違規回 `RULES`，什麼都不寫。通過則 `applySwap` 取得新班表與 `changes`，`dutyRepository.update(被改的班位)`。
 4. `swapRepository.update({ ...swap, status: 下一狀態 })`。
 5. `auditLogRepository.add({ at: nowText, actorId, swapId, action: 對應的 AuditAction, before: swap.status, after: 下一狀態, dutyChanges: 核准時為 changes，其他為 [] })`。
 
 動作對應：`AGREE → AGREE`、`REJECT → REJECT`、`WITHDRAW → WITHDRAW`、`APPROVE → APPROVE`（名稱一致，以 `Record` 對應避免魔術字串）。
 
-`DutyRepository.update(duties)` 依 `dutyId` 取代 `ScheduleDataStore.duties` 中對應的項目。`SwapRepository.update(swap)` 依 `id` 取代。
+`DutyRepository.update(duties)` 依 `dutyId` 取代 `ScheduleDataStore.duties` 中對應的項目。`SwapRepository.update(swap)` 依 `id` 取代。`getById`、`update` 與 `AuditLogRepository.add` 一樣都是同步介面（回傳值或 `void`），沿用 US-2 的決定：`AuditLogRepository.add` 由 US-2 任務 3 從 `Observable<void>` 改為同步，因為冷 Observable 不訂閱就不會寫入。
 
 ## 狀態
 

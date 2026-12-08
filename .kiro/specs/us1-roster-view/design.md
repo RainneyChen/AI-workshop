@@ -189,7 +189,7 @@ export class ScheduleDataStore {
 
 - `StaffRepositoryImpl.list()`：`initialize()` 之後回傳 `staff` 的 Observable。
 - `RosterRepositoryImpl.watchMonth(month)`：`initialize()` 之後，以 `toObservable(computed(() => buildMonthRoster(month, duties(), staff())))` 持續推送。
-- `AuditLogRepositoryImpl.add(entry)`、`watchAll()`：讀寫 `audit` signal。US-2 起寫入，畫面在 US-5。
+- `AuditLogRepositoryImpl.add(entry)`、`watchAll()`：讀寫 `audit` signal。US-2 起寫入，畫面在 US-5。（2026-12-08 註記：`add` 原本回傳冷的 `Observable<void>`，不訂閱就不會寫入；US-2 任務 3 改為同步 `void`，`watchAll()` 不變。）
 
 ## 狀態（RosterStore）
 

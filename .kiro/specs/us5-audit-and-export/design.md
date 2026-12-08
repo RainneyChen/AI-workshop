@@ -3,7 +3,7 @@
 ## 概觀
 
 - 專案位置：專案根目錄 `d:\code\AI-workshop`，純前端。
-- 紀錄的**寫入**已在 US-2、US-3 完成（用例內呼叫 `AuditLogRepository.add`），資料結構 `AuditEntry` 在 US-1 定義。本 spec 新增兩件事：顯示紀錄（`AuditStore`）與匯出班表 CSV（`buildRosterCsv` + 下載）。
+- 紀錄的**寫入**已在 US-2、US-3 完成（用例內同步呼叫 `AuditLogRepository.add`，該介面由 US-2 任務 3 從 `Observable<void>` 改為同步 `void`；本 spec 只用 `watchAll()`，不受影響），資料結構 `AuditEntry` 在 US-1 定義。本 spec 新增兩件事：顯示紀錄（`AuditStore`）與匯出班表 CSV（`buildRosterCsv` + 下載）。
 - CSV 內容是純函式 `buildRosterCsv(days)`，可單獨測試；下載（Blob、`<a download>`）是瀏覽器 API，放 infrastructure，不寫單元測試，由 checkpoint 驗證。
 
 ### 技術選擇

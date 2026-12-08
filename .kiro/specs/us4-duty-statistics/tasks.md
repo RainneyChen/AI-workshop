@@ -1,6 +1,7 @@
 # 實作計畫：US-4 值班統計
 
-> 所有工作目錄為專案根目錄 `d:\code\AI-workshop`。不要執行 git commit。
+> 所有工作目錄為專案根目錄 `d:\code\AI-workshop`。
+> **commit 流程**（`.kiro/steering/commit-flow.md`，優先於全域「不得 commit」）：每個 `.1` 紅燈確認後暫停，回報測試檔清單與涵蓋的驗收條件，等使用者確認；確認後只 commit 該任務的測試與最小骨架（`test: <任務名稱>`）。`.2` 測試全過後 commit 實作（`feat: <任務名稱>`），不需再次詢問；實作只依需求驗收條件，不讀測試檔內容（`impl-by-acceptance.md`）。commit 前先看 `git status`，不用 `git add -A`。沒有 `.1/.2` 拆分的畫面任務在驗證可編譯後 commit（`feat: <任務名稱>`）。不 push、不 merge、不 rebase、不建新分支。
 > 執行 npm / npx / ng 指令前先讀 `~/.kiro/steering/frontend/ISSUE_FIXED.md`，並依 `pwsh-npm-workaround` 規則用背景程序執行、輸出導到檔案。
 > 本專案採 TDD（見 `.kiro/steering/tdd.md`）：每個 `.1` 子任務先寫測試並確認紅燈，`.2` 子任務才寫實作。不要為了讓測試通過而改預期值。
 > 單一測試指令：`npx ng test --watch=false --include=<spec 檔路徑>`。紅燈與綠燈只跑受影響的測試檔；只有任務 4 才跑全量。
@@ -19,11 +20,13 @@
       - 自訂：3 位醫師共 7 班（班數 3、2、2）→ `averageCount` 為 2.33，班數 3 者 `diffFromAverage` 為 0.67
       - 自訂：班位的持有人不在 `staff` 內 → 不計入 `totalDuties`
     - 執行 `npx ng test --watch=false --include=src/app/domain/statistics/duty-statistics.spec.ts`，確認失敗原因為未實作
+    - **暫停**：回報測試檔與涵蓋的驗收條件，等使用者確認後 commit（`test: 統計計算`）
     - _需求：2.1、2.2、2.4、3.1、3.2、5.1 到 5.4_
   - [ ] 1.2 實作（綠）
     - 依設計文件「計算」實作；重用 `isHoliday`、`findConsecutiveDutyPairs`、`MONTHLY_DUTY_LIMIT`
     - domain 不得 import `@angular/*`
     - 執行同一測試指令，確認全部通過
+    - commit（`feat: 統計計算`）
     - _需求：同 1.1_
 
 - [ ] 2. 統計頁狀態（StatisticsStore）
@@ -36,10 +39,12 @@
       - 平均與個人相等（自訂 2 位醫師各 4 班）→ `diffText` 為 `'0.00'`
       - 推送套用 `SW02` 之後的班表（用 `applySwap` 產生）→ R1-2 的 `holidayCount` 變 1、R2-1 變 3，其餘列的班數不變
     - 只跑 `statistics.store.spec.ts`，確認失敗原因為未實作
+    - **暫停**：回報測試檔與涵蓋的驗收條件，等使用者確認後 commit（`test: 統計頁狀態`）
     - _需求：2.3、3.1 到 3.5、4.1、5.5_
   - [ ] 2.2 實作（綠）
     - 實作 `StatisticsStore`（見設計文件「狀態」）；`-0` 輸出 `0.00`
     - 只跑同一測試檔，確認全部通過
+    - commit（`feat: 統計頁狀態`）
     - _需求：同 2.1_
 
 - [ ] 3. 畫面：統計頁、導覽列、路由
@@ -48,6 +53,7 @@
   - `MainLayoutComponent`：導覽列加「值班統計」
   - `app.routes.ts`：`statistics` lazy load；頁面 `ngOnInit` 呼叫 `load()`
   - 執行 `npx ng build` 確認可編譯
+  - commit（`feat: 值班統計頁`）
   - _需求：1.1、1.2、1.3、2.5、3.4、6.1、6.2_
 
   - [ ]* 3.1 撰寫元件測試（選填，延後補）
@@ -60,11 +66,12 @@
 
 - [ ] 4. 最終 checkpoint
   - 依序執行並只看彙總：`npm run format:check`、`npx ng lint`、全量 `npx ng test --watch=false`、`npx ng build`
-  - 只啟動前端（`npx ng serve`，背景程序），先清除 `localStorage['dutyswap.v1']` 重新載入，在瀏覽器核對：
+  - 只啟動前端（`npx ng serve`，背景程序），先清除 `localStorage['dutyswap.v1']` 重新載入，在瀏覽器核對（申請頁開啟時身分下拉被鎖定，見 US-2 需求 2.9；切換身分前先按「取消」或「回月曆」離開申請頁）：
     - 導覽列有「值班統計」；身分「未選擇」也能開頁
     - 平均 7.75、班位總數 62；列順序為 R1-2、R2-1、R2-2、R3-2、R4-1、R4-2、R1-1、R3-1；差距 `+0.25`／`-0.75`
     - 假日班數：R2-1 為 4、R1-2 為 0、其餘 2；標示只有 R2-2「連續值班 12/14、12/15」與 R4-1「連續值班 12/20、12/21」
     - 依 US-3 流程核准 `SW02`（R2-1 同意、總醫師核准）後回到統計頁（不重新整理）：R1-2 假日班數 1、R2-1 為 3，其他不變；重新整理後數字相同
-    - 用 US-2 申請 R2-2 把 12/20 一線代班給 R1-1，經同意與核准後：R2-2 為 7 班（差距 −0.75）、R1-1 為 8 班（差距 +0.25）；R2-2 仍標示連續值班 12/14、12/15
+    - 用 US-2 申請 R1-2 把 12/21 一線代班給 R1-1（R2-2 因有既有連班 12/14、12/15，換班申請會被擋），經同意與核准後：R1-2 為 7 班（差距 −0.75）、R1-1 為 8 班（差距 +0.25）；R2-2 仍標示連續值班 12/14、12/15
     - 視窗寬度 375px：表格可水平捲動
+  - 若核對時修正了程式，依 commit-flow 另外 commit
   - 停止所有背景程序，列出修改的檔案清單，並列出新增或更新的 ISSUE_FIXED 紀錄條目
