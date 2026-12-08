@@ -13,6 +13,6 @@ export class StaffRepositoryImpl extends StaffRepository {
   }
 
   getAll(): readonly Staff[] {
-    throw new Error('not implemented');
+    return this.data.staff();
   }
 }

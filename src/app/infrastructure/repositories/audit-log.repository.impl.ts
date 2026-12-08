@@ -10,9 +10,8 @@ export class AuditLogRepositoryImpl extends AuditLogRepository {
   private readonly data = inject(ScheduleDataStore);
   private readonly injector = inject(Injector);
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   add(entry: AuditEntry): void {
-    throw new Error('not implemented');
+    this.data.audit.update((entries) => [...entries, entry]);
   }
 
   watchAll(): Observable<readonly AuditEntry[]> {

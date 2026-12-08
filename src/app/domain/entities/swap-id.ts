@@ -1,5 +1,11 @@
+const SWAP_ID_PATTERN = /^SW(\d+)$/;
+const MIN_DIGITS = 2;
+
 /** 依現有申請編號產生下一個編號（`SW` + 最大數字加 1，至少兩位）。 */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function nextSwapId(ids: readonly string[]): string {
-  throw new Error('not implemented');
+  const max = ids.reduce((current, id) => {
+    const match = SWAP_ID_PATTERN.exec(id);
+    return match === null ? current : Math.max(current, Number(match[1]));
+  }, 0);
+  return `SW${String(max + 1).padStart(MIN_DIGITS, '0')}`;
 }
