@@ -1,10 +1,6 @@
 import { DayOfWeek } from '../../domain/value-objects/day-of-week.vo';
-import { Line } from '../../domain/value-objects/line.vo';
 
-export const LINE_LABELS: Readonly<Record<Line, string>> = {
-  [Line.FIRST]: '一線',
-  [Line.SECOND]: '二線',
-};
+export { LINE_LABELS } from '../../domain/value-objects/line.vo';
 
 export const DAY_OF_WEEK_LABELS: Readonly<Record<DayOfWeek, string>> = {
   [DayOfWeek.SUNDAY]: '日',
