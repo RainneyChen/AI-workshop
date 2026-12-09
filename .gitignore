@@ -45,3 +45,6 @@ Thumbs.db
 .agents/tasks/*
 .vercel
 .env*
+
+# Kiro 自動產生的任務執行紀錄
+.kiro/specs/**/tasks.meta.json
