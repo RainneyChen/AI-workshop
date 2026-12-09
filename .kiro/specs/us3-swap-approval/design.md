@@ -173,7 +173,7 @@ export class SwapListStore {
   readonly onlyMine = signal(false);                 // 只看待我處理
   readonly items = computed<readonly SwapListItem[]>(() => /* 依篩選、排序、對照醫師與班位組出 */);
   readonly feedback = signal<SwapFeedback | null>(null);
-  readonly phase = signal<'loading' | 'ready'>('loading');   // 申請與班表都收到第一次資料後為 ready
+  readonly phase = signal<'loading' | 'ready' | 'error'>('loading');   // 申請與班表都收到第一次資料後為 ready；任一出錯為 error
   readonly identityReady = computed(() => currentUser.staffId() !== null);
 
   load(): void;
@@ -193,6 +193,7 @@ export class SwapListStore {
 - `onlyMine` 為真時，`items` 只保留 `isAwaitingActor(swap, 目前身分)` 為真的申請，再套用狀態篩選與排序。
 - `feedback` 在下一次 `perform`、換篩選（狀態或「只看待我處理」）、或目前身分改變時清除（身分變更用 `effect` 監看 `currentUser.staffId()`）。
 - `phase`：`SwapRepository.watchAll()` 與 `DutyRepository.watchAll()` 都發出第一次資料後才為 `ready`；`loading` 時畫面顯示「載入中」，不顯示「沒有符合的申請」。
+- 載入失敗（2026-12-09 追加，需求 2.10）：任一資料流 error → `phase` 為 `error`，原始錯誤交給 `LoggerService`，畫面不顯示。`load()` 開始時設為 `loading`，並先結束上一次的訂閱再重新訂閱（重試是唯一會重複呼叫 `load()` 的情況；以 `Subscription` 保存，`DestroyRef` 時一併結束）。
 - 生命週期：與 `SwapRequestStore` 一樣，由頁面元件 `providers` 提供；`load()` 以 `takeUntilDestroyed(DestroyRef)` 訂閱，每次進入頁面都是全新的篩選與結果。
 - 資料來自 `SwapRepository.watchAll()`、`DutyRepository.watchAll()`、`StaffStore.staff`，所以月曆上的核准或別的頁面新增申請，這頁都會跟著更新。
 
@@ -209,6 +210,7 @@ export class SwapInboxStore {
 
 - `MainLayoutComponent` 在 `ngOnInit` 呼叫 `load()`（與 `StaffStore.load()` 一起）。root 層級的訂閱隨應用程式存活，不需要清理。
 - 不顯示班位或姓名，只算數量，所以不依賴班表與醫師清單。
+- 載入失敗（2026-12-09 追加，需求 2.10）：`load()` 已訂閱且未失敗時忽略（避免重複訂閱，與 US-6 `ConsistencyStore` 一致）；`watchAll()` error → 記錄 `LoggerService`、申請清單維持空陣列，`pendingCount` 為 0（導覽列不顯示數字），之後再呼叫 `load()` 會重新訂閱。換班清單頁的「重試」同時呼叫 `SwapListStore.load()` 與 `SwapInboxStore.load()`。
 
 ## 畫面
 
@@ -262,6 +264,7 @@ TDD，只用範例測試。期望值已用種子資料計算確認（`SW02` 是�
 | `StaffStore.nameOf` | `nameOf('CHIEF')` 為「總醫師（CHIEF）」；醫師編號回傳姓名；找不到回傳 id（後兩者為既有案例） | 必要（TDD，小） |
 | `SwapRequestStore`（既有 spec） | 不新增案例；既有的 CHIEF → `NO_IDENTITY` 案例當 `residentId` 重構的安全網 | 沿用 |
 | `SwapListStore`（mock 用例與 repository，種子資料） | 排序：種子資料前三筆依序為 `SW11`（`2026-12-06 22:05`）、`SW10`（`2026-12-06 21:10`）、`SW12`（`2026-12-05 09:00`），最後一筆為 `SW06`；自訂兩筆 `createdAt` 相同的申請（`SW20`、`SW21`）→ `SW21` 在前；篩選「待總醫師核准」→ `SW04`、`SW03`、`SW09`（依建立時間由新到舊）；`SW10` 的 `dutyText` 為「班號 D999 不存在」；身分 `CHIEF` 時 `SW03` 的 `actions` 為 [核准, 拒絕]；身分 `null` 時全部為空，且 `perform` 不呼叫用例、`feedback` 維持 `null`；`perform` 成功 → `feedback.kind` 為 `SUCCESS`、標題含動作與編號；`RULES` → `ERROR`、標題「無法核准 SW01，狀態維持待總醫師核准」、`violations` 長度 2；`TRANSITION`／`NOT_ALLOWED_ACTOR` 與 `INVALID_STATE`、`NOT_FOUND` 各自的標題；換篩選後或切換身分後 `feedback` 為 `null`；資料尚未發出時 `phase` 為 `loading`、`items` 為空，兩個來源都發出後為 `ready`；`setOnlyMine(true)`：身分 R1-1 → 只剩 `SW10`、`SW12`；身分 R1-2 → 只剩 `SW01`（`SW02`、`SW09`、`SW12` 是他申請的，不算）；身分 `CHIEF` → `SW04`、`SW03`、`SW09`；身分 `CHIEF` 且狀態篩選為「待對方同意」→ 空；身分 `null` → 空；切換「只看待我處理」後 `feedback` 為 `null` | 必要（TDD） |
+| 載入失敗（2026-12-09 追加） | `SwapListStore`：班表 error → `phase` 為 `error`；再呼叫 `load()` 並推送資料 → `ready`、`items` 為 12 筆，且舊訂閱已結束（舊 `Subject` 再推送不影響）。`SwapInboxStore`：`load()` 呼叫兩次只訂閱一次；`watchAll` error → 身分 `CHIEF` 時 `pendingCount` 為 0；再呼叫 `load()` 並推送 → 3 | 必要（TDD） |
 | `SwapInboxStore`（種子資料） | `pendingCount`：身分 R1-1 → 2、R1-2 → 1、R2-1 → 1、R3-1 → 1、R2-2 → 0、`CHIEF` → 3、`null` → 0；R2-1 同意 `SW02` 後（申請變待總醫師核准）：R2-1 → 0、`CHIEF` → 4；切換身分後數字跟著變 | 必要（TDD，小） |
 | 導覽列、頁面接線、Repository 實作 | 由 checkpoint 在瀏覽器驗證 | 不另寫 |
 | 元件（清單按鈕顯示、導覽列、確認視窗、焦點） | TestBed：按「拒絕」「撤回」「核准」時 `confirm` 被呼叫，回傳 false 時 `perform` 不被呼叫；按「同意」不呼叫 `confirm`；成功後焦點在該列狀態儲存格 | 選填 `*` |

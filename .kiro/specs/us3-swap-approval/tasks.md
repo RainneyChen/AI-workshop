@@ -136,3 +136,27 @@
     8. **確認視窗與焦點**：按「拒絕」「撤回」「核准」都會跳確認視窗（以上步驟按「核准」「拒絕」「撤回」時需按確定）；按取消後狀態不變、焦點仍在原按鈕；按「同意」不跳視窗。操作成功後焦點在該列的狀態文字（用 Tab 往前後移動或讀屏確認）；在篩選「待對方同意」時按同意，該列消失，焦點移到結果區
   - 若核對時修正了程式，依 commit-flow 另外 commit
   - 停止所有背景程序，列出修改的檔案清單，並列出新增或更新的 ISSUE_FIXED 紀錄條目
+
+- [ ] 7. 載入失敗與重試（2026-12-09 追加，與 US-4、US-5、US-6 一致）
+  - [ ] 7.1 撰寫測試（紅）
+    - `SwapListStore` 的 `phase` 型別加上 `'error'`（只改型別，行為不動）
+    - `swap-list.store.spec.ts` 新增：
+      - 班表來源 error → `phase()` 為 `error`
+      - 之後再呼叫 `load()`，新的來源推送種子資料 → `phase()` 為 `ready`、`items()` 為 12 筆；舊來源再推送資料不影響結果（舊訂閱已結束）
+    - `swap-inbox.store.spec.ts` 新增：
+      - `load()` 呼叫兩次 → `watchAll` 只被訂閱一次
+      - `watchAll` error → 身分 `CHIEF` 時 `pendingCount()` 為 0；再呼叫 `load()` 並推送種子資料 → 3
+    - 只跑這兩個測試檔，確認新增案例失敗、原有案例仍通過
+    - **暫停**：回報測試檔與涵蓋的驗收條件，等使用者確認後 commit（`test: 換班清單載入失敗與重試`）
+    - _需求：2.10_
+  - [ ] 7.2 實作（綠）
+    - `SwapListStore.load()`：開始時 `phase` 設為 `loading`、結束上一次訂閱；任一資料流 error → `phase` 為 `error`、`LoggerService` 記錄
+    - `SwapInboxStore.load()`：已訂閱且未失敗時忽略；error → 記錄、清空申請清單，可再次 `load()`
+    - 只跑同一組測試檔，確認全部通過
+    - commit（`feat: 換班清單載入失敗與重試`）
+    - _需求：2.10_
+  - [ ] 7.3 畫面
+    - 換班清單頁：`phase === 'error'` 時顯示一般化錯誤訊息（例如「換班清單載入失敗，請重試」）與「重試」按鈕，不顯示表格與「沒有符合的申請」；「重試」呼叫 `SwapListStore.load()` 與 `SwapInboxStore.load()`
+    - 執行 `npx ng build` 確認可編譯；全量 `npx ng test --watch=false` 確認沒有破壞既有測試
+    - commit（`feat: 換班清單載入失敗畫面`）
+    - _需求：2.10_
