@@ -1,5 +1,6 @@
 import { DayOfWeek } from '../../domain/value-objects/day-of-week.vo';
 import { RuleCode } from '../../domain/rules/rule-code.vo';
+import { SwapAction } from '../../domain/swap/swap-action.vo';
 import { SwapStatus } from '../../domain/value-objects/swap-status.vo';
 import { SwapType } from '../../domain/value-objects/swap-type.vo';
 
@@ -26,6 +27,13 @@ export const SWAP_STATUS_LABELS: Readonly<Record<SwapStatus, string>> = {
   [SwapStatus.APPROVED]: '已核准',
   [SwapStatus.REJECTED]: '已拒絕',
   [SwapStatus.WITHDRAWN]: '已撤回',
+};
+
+export const SWAP_ACTION_LABELS: Readonly<Record<SwapAction, string>> = {
+  [SwapAction.AGREE]: '同意',
+  [SwapAction.REJECT]: '拒絕',
+  [SwapAction.WITHDRAW]: '撤回',
+  [SwapAction.APPROVE]: '核准',
 };
 
 /** 違規規則的顯示名稱（說明文字由 domain 的 RuleViolation.message 提供）。 */
