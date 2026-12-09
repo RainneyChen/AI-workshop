@@ -17,4 +17,8 @@ export class DutyRepositoryImpl extends DutyRepository {
   watchAll(): Observable<readonly Duty[]> {
     return this.data.initialize().pipe(switchMap(() => watchSignal(this.injector, () => this.data.duties())));
   }
+
+  update(duties: readonly Duty[]): void {
+    throw new Error(`not implemented: ${duties.length}`);
+  }
 }

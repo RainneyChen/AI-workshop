@@ -42,7 +42,11 @@ describe('SwapRequestStore', () => {
         { provide: SubmitSwapUseCase, useValue: { execute } },
         {
           provide: DutyRepository,
-          useValue: { getAll: () => SEED_DUTIES, watchAll: () => of(SEED_DUTIES) } satisfies DutyRepository,
+          useValue: {
+            getAll: () => SEED_DUTIES,
+            watchAll: () => of(SEED_DUTIES),
+            update: () => undefined,
+          } satisfies DutyRepository,
         },
         {
           provide: StaffStore,
