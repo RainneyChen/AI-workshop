@@ -33,7 +33,7 @@
     - commit（`feat: 排序與 CSV 組裝`）
     - _需求：同 1.1_
 
-- [ ] 2. 異動紀錄頁狀態（AuditStore）
+- [x] 2. 異動紀錄頁狀態（AuditStore）
   - [x] 2.1 撰寫測試（紅）
     - 在 `shared/constants/labels.ts` 新增 `AUDIT_ACTION_LABELS`（建立、同意、拒絕、撤回、核准）
     - 建立 `application/use-cases/export-roster-csv.use-case.ts`、`infrastructure/services/file-download.service.ts`、`presentation/state/audit.store.ts` 最小骨架（`AuditRowView`、signal 宣告，方法體 `throw new Error('not implemented')`）
@@ -52,7 +52,7 @@
     - 只跑 `audit.store.spec.ts`，確認失敗原因為未實作
     - **暫停**：回報測試檔與涵蓋的驗收條件，等使用者確認後 commit（`test: 異動紀錄頁狀態`）
     - _需求：1.3 到 1.9、2.5、3.9、3.10_
-  - [ ] 2.2 實作（綠）
+  - [x] 2.2 實作（綠）
     - 實作 `ExportRosterCsvUseCase`（`watchMonth(ROSTER_MONTH)` 取第一個值 → `buildRosterCsv`）、`AuditStore`（見設計文件「狀態」）
     - `FileDownloadService.download`：`Blob`（`text/csv;charset=utf-8`）→ `URL.createObjectURL` → 暫時的 `<a download>` 點擊 → `revokeObjectURL`
     - 只跑同一測試檔，確認全部通過
