@@ -15,15 +15,34 @@
               <td [class.holiday]="cell.holiday" [attr.aria-label]="cell.ariaLabel">
                 <div class="day-number">{{ cell.dayNumber }}</div>
                 @for (slot of cell.slots; track slot.lineLabel) {
-                  <div class="slot" [class.highlighted]="slot.highlighted" [class.dimmed]="slot.dimmed">
-                    <span class="line">{{ slot.lineLabel }}</span>
-                    <span class="name">
-                      @if (slot.highlighted) {
-                        <span class="star" aria-hidden="true">★</span>
-                      }
-                      {{ slot.name }}
-                    </span>
-                  </div>
+                  @if (slot.selectable && slot.dutyId !== null) {
+                    <button
+                      type="button"
+                      class="slot selectable"
+                      [class.highlighted]="slot.highlighted"
+                      [attr.aria-label]="slot.selectLabel"
+                      (click)="dutySelected.emit(slot.dutyId)"
+                    >
+                      <span class="line">{{ slot.lineLabel }}</span>
+                      <span class="name">
+                        <span class="edit-mark" aria-hidden="true">✎</span>
+                        @if (slot.highlighted) {
+                          <span class="star" aria-hidden="true">★</span>
+                        }
+                        {{ slot.name }}
+                      </span>
+                    </button>
+                  } @else {
+                    <div class="slot" [class.highlighted]="slot.highlighted" [class.dimmed]="slot.dimmed">
+                      <span class="line">{{ slot.lineLabel }}</span>
+                      <span class="name">
+                        @if (slot.highlighted) {
+                          <span class="star" aria-hidden="true">★</span>
+                        }
+                        {{ slot.name }}
+                      </span>
+                    </div>
+                  }
                 }
               </td>
             } @else {

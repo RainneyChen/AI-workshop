@@ -9,7 +9,12 @@
   <h1 class="app-title">值班換班系統</h1>
   <div class="identity">
     <label for="current-identity">目前身分（示範用）</label>
-    <select id="current-identity" aria-describedby="identity-hint" (change)="onIdentityChange($event)">
+    <select
+      id="current-identity"
+      [attr.aria-describedby]="identityLocked() ? 'identity-hint identity-locked' : 'identity-hint'"
+      [disabled]="identityLocked()"
+      (change)="onIdentityChange($event)"
+    >
       @for (option of identityOptions(); track option.value) {
         <option [value]="option.value" [selected]="option.value === (currentStaffId() ?? '')">
           {{ option.label }}
@@ -17,6 +22,9 @@
       }
     </select>
     <span id="identity-hint" class="hint">示範用身分切換，非登入機制</span>
+    @if (identityLocked()) {
+      <span id="identity-locked" class="hint locked">申請中，無法切換身分</span>
+    }
   </div>
 </header>
 <main class="app-main">

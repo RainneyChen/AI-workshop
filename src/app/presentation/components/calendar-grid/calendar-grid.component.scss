@@ -67,4 +67,33 @@ td {
     background: #dbeafe;
     color: #1e3a8a;
   }
+
+  &.selectable {
+    width: 100%;
+    box-sizing: border-box;
+    background: #ffffff;
+    border-color: #1d4ed8;
+    color: #1e3a8a;
+    font: inherit;
+    font-size: 0.875rem;
+    text-align: left;
+    cursor: pointer;
+
+    .name {
+      text-decoration: underline;
+    }
+
+    &.highlighted {
+      background: #dbeafe;
+    }
+
+    &:hover {
+      background: #eff6ff;
+    }
+
+    &:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+  }
 }
