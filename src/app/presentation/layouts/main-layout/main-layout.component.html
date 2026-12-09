@@ -23,6 +23,17 @@
         <span class="pending">（待我處理 {{ pendingCount() }}）</span>
       }
     </a>
+    <a
+      routerLink="/statistics"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      #statisticsLink="routerLinkActive"
+    >
+      @if (statisticsLink.isActive) {
+        <span aria-hidden="true">▸</span>
+      }
+      值班統計
+    </a>
   </nav>
   <div class="identity">
     <label for="current-identity">目前身分（示範用）</label>

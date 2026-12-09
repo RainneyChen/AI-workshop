@@ -1,0 +1,55 @@
+<h2 class="page-title">值班統計</h2>
+
+@switch (store.status()) {
+  @case ('loading') {
+    <p role="status">載入中…</p>
+  }
+  @case ('error') {
+    <div class="state error" role="alert">
+      <p>{{ errorMessage }}</p>
+      <button type="button" (click)="store.load()">重試</button>
+    </div>
+  }
+  @case ('ready') {
+    <p class="summary">
+      全體平均班數：{{ store.averageText() }}　已分配班位數：{{ store.totalDuties() }}
+      <span class="summary-note">（不含持有人不明之班位，請至一致性檢查查看）</span>
+    </p>
+
+    @if (store.rows().length === 0) {
+      <p class="notice" role="status">沒有資料</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="statistics-table">
+          <caption>
+            依總班數由多到少排序
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">醫師</th>
+              <th scope="col">總班數</th>
+              <th scope="col">假日班數</th>
+              <th scope="col">與平均差距</th>
+              <th scope="col">標示</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of store.rows(); track row.staffId) {
+              <tr>
+                <th scope="row">{{ row.staffName }}</th>
+                <td>{{ row.totalCount }}</td>
+                <td>{{ row.holidayCount }}</td>
+                <td>{{ row.diffText }}</td>
+                <td>
+                  @for (flag of row.flagTexts; track flag) {
+                    <span class="flag"><span aria-hidden="true">⚠</span> {{ flag }}</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+}
