@@ -10,7 +10,7 @@
 
 | 決策 | 選擇 | 理由 |
 |---|---|---|
-| 排序 | `sortAuditEntries` 純函式：`at` 由新到舊，相同時後寫入的在前 | 同一分鐘內可能連續操作（同意後馬上核准）；時間字串只到分鐘，必須用寫入順序當第二排序鍵。 |
+| 排序 | `sortAuditEntries` 純函式：只依寫入順序由新到舊（反轉陣列），不看 `at` | `at` 的日期固定為基準日、只有時分是實際時間（示範時鐘），跨日操作時會倒退，也只到分鐘；`AuditLogRepository.add` 只會附加在尾端且紀錄只增不改，所以陣列順序就是真實的先後順序。 |
 | 紀錄顯示文字 | `AuditStore` 產生，頁面只顯示 | 班位異動的文字有格式邏輯，放 store 才能測。 |
 | CSV 組裝位置 | `application/services/roster-csv.ts` | 需要中文星期標籤（`shared/constants/labels.ts`）；domain 不能依賴 shared。函式本身仍是純函式。 |
 | 換行 | CRLF | Excel 與多數 CSV 規範慣例；測試以 `\r\n` 斷言。 |
@@ -65,7 +65,8 @@ src/app/
 
 ```ts
 // domain/audit/sort-audit-entries.ts
-// 依 at 由新到舊；at 相同時，陣列中位置較後（較晚寫入）的在前。不修改輸入。
+// 依寫入順序由新到舊：陣列中位置較後（較晚寫入）的在前，不看 at。
+// 不修改輸入：回傳新陣列（例如 [...entries].reverse()），不可對輸入呼叫 reverse/sort。
 export function sortAuditEntries(entries: readonly AuditEntry[]): readonly AuditEntry[];
 
 // application/services/roster-csv.ts
@@ -100,7 +101,7 @@ export class FileDownloadService {
 
 ```ts
 export interface AuditRowView {
-  readonly key: string;                       // 排序後的穩定識別：`${swapId}-${index}`
+  readonly key: string;                       // 穩定識別：`${swapId}-${寫入索引}`（排序前在 watchAll 陣列中的位置）
   readonly at: string;
   readonly actorName: string;                 // StaffStore.nameOf；CHIEF → '總醫師（CHIEF）'
   readonly swapId: string;
@@ -110,19 +111,24 @@ export interface AuditRowView {
   readonly changeTexts: readonly string[];    // '12/10（四）一線：住院醫師R1-2（虛構） → 住院醫師R2-1（虛構）'
 }
 
-@Injectable({ providedIn: 'root' })
+@Injectable()   // 由 AuditPageComponent 的 providers 提供，生命週期隨頁面
 export class AuditStore {
-  readonly status = signal<'loading' | 'ready'>('loading');
+  readonly status = signal<'loading' | 'ready' | 'error'>('loading');
   readonly rows = computed<readonly AuditRowView[]>(() => /* sortAuditEntries 後轉成文字 */);
   readonly exportError = signal(false);
   readonly exporting = signal(false);
-  load(): void;           // 訂閱 AuditLogRepository.watchAll 與醫師清單
-  exportCsv(): void;      // 呼叫 ExportRosterCsvUseCase，成功 → FileDownloadService.download；失敗 → exportError = true
+  load(): void;           // 訂閱 AuditLogRepository.watchAll；醫師名稱讀 StaffStore（root，由 MainLayout 載入）
+  exportCsv(): void;      // exporting 為 true 時直接返回；否則 exporting = true、exportError = false → 用例 → 成功 download / 失敗 exportError = true → exporting = false
 }
 ```
 
+- 生命週期：與 US-2 `SwapRequestStore`、US-4 `StatisticsStore` 相同，由頁面元件 `providers` 提供，以 `inject(DestroyRef)` 搭配 `takeUntilDestroyed` 取消訂閱；每次進頁面都是新的 store。
+- `status`：`load()` 一開始設為 `loading`；`watchAll()` 發出第一筆後為 `ready`；error → `error`，原始錯誤交給 `LoggerService`，畫面不顯示。「重試」重新呼叫 `load()`，重新訂閱前先結束上一次的訂閱（重試是唯一會重複呼叫 `load()` 的情況）。
+- 醫師名稱：`actorName`、`changeTexts` 透過 `StaffStore.nameOf`，`rows` 為 `computed`，醫師清單晚到時會自動更新；醫師清單不影響 `status`。
+- 匯出：開始時清除 `exportError`，所以失敗後再次成功，失敗訊息會消失（需求 3.9）；`exporting` 期間不重複觸發（需求 3.10）。
+
 - `changeTexts` 的日期格式為 `M/D（星期）線別`，星期取 `DAY_OF_WEEK_LABELS`、線別取 `LINE_LABELS`；日期的星期由 `date` 計算（UTC），不依賴使用者時區。
-- `key` 以排序前的陣列索引組成，避免兩筆內容相同時 `@for` 的 track 衝突。
+- `key` 以排序前（寫入順序）的陣列索引組成：紀錄只增不改，同一筆的索引不會變動；也避免兩筆內容相同時 `@for` 的 track 衝突。
 
 ## 畫面
 
@@ -135,13 +141,14 @@ export class AuditStore {
 └─────────────────┴────────────┴────┴────┴────────┴────────┴───────────────────────┘
 ```
 
-- 無紀錄時表格換成「目前沒有異動紀錄」。
+- 依 `status` 顯示：`loading` →「載入中」（不顯示表格與「目前沒有異動紀錄」）；`error` → 一般化錯誤訊息與「重試」按鈕（同 US-1 月曆頁）；`ready` 且沒有紀錄 →「目前沒有異動紀錄」；`ready` 且有紀錄 → 表格。匯出按鈕不受 `status` 影響。
+- 元件 `providers: [AuditStore]`；匯出按鈕在 `exporting()` 時 `disabled`。
 - 匯出失敗：按鈕下方 `role="alert"`「匯出失敗，請再試一次」。
 - 小螢幕：外層 `overflow-x: auto`。
 
 ## 路由與導覽
 
-`/audit`，`MainLayout` 之下 lazy load；導覽列加「異動紀錄」。頁面 `ngOnInit` 呼叫 `AuditStore.load()`。
+`/audit`，`MainLayout` 之下 lazy load；導覽列加「異動紀錄」，目前頁面標示沿用 US-3（`aria-current="page"`、粗體、底線、前綴「▸」）。頁面 `ngOnInit` 呼叫 `AuditStore.load()`。
 
 ## 測試策略
 
@@ -149,10 +156,11 @@ TDD，只用範例測試。期望值已用種子資料與日曆計算確認（20
 
 | 對象 | 測試案例 | 必要性 |
 |---|---|---|
-| `sortAuditEntries` | `at` 為 `10:00`、`15:00`（先寫入）、`15:00`（後寫入）→ 順序為後寫入的 15:00、先寫入的 15:00、10:00；不修改輸入；空陣列 → 空 | 必要（TDD） |
+| `sortAuditEntries` | 時間倒退：寫入順序為 `2026-12-07 23:50`（A）、`2026-12-07 09:00`（B）→ 順序為 B、A（證明不看 `at`）；同一時間：`15:00`（先寫入 C）、`15:00`（後寫入 D）→ D、C；輸入陣列內容與順序未被修改；空陣列 → 空 | 必要（TDD） |
 | `buildRosterCsv`（種子班表經 `buildMonthRoster` 組出） | 開頭為 `\uFEFF日期,星期,一線,二線\r\n`；以 `\r\n` 切開後共 1 標題 + 31 資料 + 1 個結尾空字串；第二列為 `2026-12-01,星期二,住院醫師R1-2（虛構）,住院醫師R4-1（虛構）`；最後一列為 `2026-12-31,星期四,住院醫師R1-2（虛構）,住院醫師R3-2（虛構）`。自訂：沒有班位的日子 → `2026-12-02,星期三,,`；姓名 `王,小明` → `"王,小明"`；姓名 `他說"好"` → `"他說""好"""`；套用 `SW02`（`applySwap`）後 12/10 列為 `2026-12-10,星期四,住院醫師R2-1（虛構）,住院醫師R4-1（虛構）` | 必要（TDD） |
 | `csvFilename` | `'2026-12'` → `'roster-2026-12.csv'` | 併入上列 |
-| `AuditStore`（假 repository、假 `StaffStore`、假 `ExportRosterCsvUseCase`、假 `FileDownloadService`） | 空紀錄 → `rows` 為空；建立紀錄（`before` 為 `null`）→ `beforeText` 為 `'（無）'`、`afterText` 為 `'待對方同意'`、`actionLabel` 為 `'建立'`；`actorId` 為 `CHIEF` → `actorName` 為 `'總醫師（CHIEF）'`；核准紀錄含 D019 的 `dutyChange`（R1-2 → R2-1）→ `changeTexts` 為 `['12/10（四）一線：住院醫師R1-2（虛構） → 住院醫師R2-1（虛構）']`；其他動作 `changeTexts` 為空；兩筆時間相同 → 後寫入的在前；`exportCsv()` 成功 → `download` 以 `'roster-2026-12.csv'` 與用例回傳的內容被呼叫、`exportError` 為 false；用例失敗 → `download` 沒被呼叫、`exportError` 為 true | 必要（TDD） |
+| `ScheduleDataStore.reset()`（US-1 既有，沿用 `schedule-data.store.spec.ts`） | 寫入一筆紀錄後 `reset()` → `audit()` 為空、`localStorage` 中的 `audit` 為空陣列（需求 2.4）。功能已存在，測試一開始就會通過，不屬於紅燈循環（同 US-2 `seed-fixtures.spec.ts` 的前例） | 必要（小） |
+| `AuditStore`（`TestBed` providers 提供；假 repository、假 `StaffStore`、假 `ExportRosterCsvUseCase`、假 `FileDownloadService`） | `watchAll` 尚未發出 → `status` 為 `loading`；`watchAll` error → `status` 為 `error`，再呼叫 `load()` 並推送 → `ready`；空紀錄 → `rows` 為空；建立紀錄（`before` 為 `null`）→ `beforeText` 為 `'（無）'`、`afterText` 為 `'待對方同意'`、`actionLabel` 為 `'建立'`；`actorId` 為 `CHIEF` → `actorName` 為 `'總醫師（CHIEF）'`；核准紀錄含 D019 的 `dutyChange`（R1-2 → R2-1）→ `changeTexts` 為 `['12/10（四）一線：住院醫師R1-2（虛構） → 住院醫師R2-1（虛構）']`；其他動作 `changeTexts` 為空；後寫入但 `at` 較早的紀錄 → 排在前面；`exportCsv()` 成功 → `download` 以 `'roster-2026-12.csv'` 與用例回傳的內容被呼叫、`exportError` 為 false；用例失敗 → `download` 沒被呼叫、`exportError` 為 true；失敗後再匯出成功 → `exportError` 回到 false；用例尚未完成時 `exporting` 為 true、此時再呼叫 `exportCsv()` → 用例只被呼叫一次；完成後 `exporting` 為 false | 必要（TDD） |
 | `FileDownloadService`、頁面接線 | 由 checkpoint 在瀏覽器驗證 | 不另寫 |
 | 元件（表格、按鈕） | TestBed | 選填 `*` |
 | E2E（Playwright） | 匯出下載的檔案前三個位元組為 `EF BB BF`；紀錄頁出現操作後的紀錄 | 選填 `*` |
