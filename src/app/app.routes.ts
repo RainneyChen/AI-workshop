@@ -31,6 +31,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./presentation/pages/statistics/statistics-page.component').then((m) => m.StatisticsPageComponent),
       },
+      {
+        path: 'audit',
+        loadComponent: () =>
+          import('./presentation/pages/audit/audit-page.component').then((m) => m.AuditPageComponent),
+      },
     ],
   },
 ];

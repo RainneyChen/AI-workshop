@@ -59,7 +59,7 @@
     - commit（`feat: 異動紀錄頁狀態`）
     - _需求：同 2.1_
 
-- [ ] 3. 畫面：異動紀錄頁、導覽列、路由
+- [x] 3. 畫面：異動紀錄頁、導覽列、路由
   - 依 `tdd.md` 第 2 節，純顯示元件不屬於 TDD 循環；元件測試為選填，延後補
   - `presentation/pages/audit/`：標題、「匯出班表（CSV）」按鈕（匯出中停用）、`<table>`（`<th scope="col">`）、班位異動欄（多筆以清單呈現）、無紀錄提示、載入中提示（不顯示表格與無紀錄提示）、載入失敗訊息與「重試」按鈕、匯出失敗 `role="alert"`、小螢幕水平捲動
   - `MainLayoutComponent`：導覽列加「異動紀錄」（`routerLink`、`routerLinkActive`；目前頁面標示沿用 US-3：`aria-current="page"`、粗體、底線、前綴「▸」`aria-hidden`）
