@@ -1,6 +1,8 @@
 import { Duty } from '../entities/duty.entity';
 import { Staff } from '../entities/staff.entity';
-import { DutyPair } from '../rules/consecutive-duty';
+import { DutyPair, findConsecutiveDutyPairs } from '../rules/consecutive-duty';
+import { MONTHLY_DUTY_LIMIT } from '../rules/duty-rules.constants';
+import { isHoliday } from '../value-objects/holiday-calendar.vo';
 
 export interface StatisticsRow {
   readonly staffId: string;
@@ -24,8 +26,39 @@ export interface DutyStatistics {
 
 /** 統計指定月份（'YYYY-MM'）的值班數。 */
 export function calculateStatistics(staff: readonly Staff[], duties: readonly Duty[], month: string): DutyStatistics {
-  void staff;
-  void duties;
-  void month;
-  throw new Error('not implemented');
+  const monthDuties = duties.filter((duty) => duty.date.slice(0, 7) === month);
+
+  const counted = staff.map((member) => {
+    const own = monthDuties.filter((duty) => duty.staffId === member.id);
+    return {
+      member,
+      totalCount: own.length,
+      holidayCount: own.filter((duty) => isHoliday(duty.date)).length,
+    };
+  });
+
+  const totalDuties = counted.reduce((sum, item) => sum + item.totalCount, 0);
+  const rawAverage = staff.length === 0 ? 0 : totalDuties / staff.length;
+
+  const rows = counted
+    .map<StatisticsRow>(({ member, totalCount, holidayCount }) => ({
+      staffId: member.id,
+      staffName: member.name,
+      totalCount,
+      holidayCount,
+      diffFromAverage: round2(totalCount - rawAverage),
+      overLimit: totalCount > MONTHLY_DUTY_LIMIT,
+      consecutivePairs: findConsecutiveDutyPairs(monthDuties, member.id),
+    }))
+    .sort((a, b) => b.totalCount - a.totalCount || compareText(a.staffId, b.staffId));
+
+  return { totalDuties, averageCount: round2(rawAverage), rows };
+}
+
+function round2(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+function compareText(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
 }
