@@ -19,6 +19,7 @@ export class DutyRepositoryImpl extends DutyRepository {
   }
 
   update(duties: readonly Duty[]): void {
-    throw new Error(`not implemented: ${duties.length}`);
+    const replacements = new Map(duties.map((duty) => [duty.dutyId, duty]));
+    this.data.duties.update((current) => current.map((duty) => replacements.get(duty.dutyId) ?? duty));
   }
 }

@@ -19,7 +19,7 @@ export class SwapRepositoryImpl extends SwapRepository {
   }
 
   getById(id: string): SwapRequest | undefined {
-    throw new Error(`not implemented: ${id}`);
+    return this.data.swaps().find((swap) => swap.id === id);
   }
 
   add(swap: SwapRequest): void {
@@ -27,6 +27,6 @@ export class SwapRepositoryImpl extends SwapRepository {
   }
 
   update(swap: SwapRequest): void {
-    throw new Error(`not implemented: ${swap.id}`);
+    this.data.swaps.update((swaps) => swaps.map((existing) => (existing.id === swap.id ? swap : existing)));
   }
 }

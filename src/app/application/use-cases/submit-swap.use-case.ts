@@ -12,14 +12,11 @@ import { RuleViolation } from '../../domain/rules/rule-violation.entity';
 import { AuditAction } from '../../domain/value-objects/audit-action.vo';
 import { SwapStatus } from '../../domain/value-objects/swap-status.vo';
 import { Clock } from '../services/clock';
+import { nowText } from '../services/timestamp';
 
 export type SubmitSwapResult =
   | { readonly ok: true; readonly swap: SwapRequest }
   | { readonly ok: false; readonly violations: readonly RuleViolation[] };
-
-function twoDigits(value: number): string {
-  return String(value).padStart(2, '0');
-}
 
 @Injectable({ providedIn: 'root' })
 export class SubmitSwapUseCase {
@@ -37,8 +34,7 @@ export class SubmitSwapUseCase {
       return { ok: false, violations };
     }
 
-    const now = this.clock.now();
-    const createdAt = `${this.baseDate} ${twoDigits(now.getHours())}:${twoDigits(now.getMinutes())}`;
+    const createdAt = nowText(this.clock, this.baseDate);
     const swap: SwapRequest = {
       id: nextSwapId(this.swapRepository.getAll().map((existing) => existing.id)),
       type: input.type,
