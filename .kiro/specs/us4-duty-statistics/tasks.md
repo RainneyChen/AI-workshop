@@ -8,8 +8,8 @@
 > **前置條件**：US-1 到 US-3 已完成（`isHoliday`、`findConsecutiveDutyPairs`、`MONTHLY_DUTY_LIMIT`、`applySwap`、導覽列、`testing/seed-fixtures.ts` 已存在）。
 > 遇到新問題並解決後依 `ISSUE_FIXED` 規則寫入對應檔案，完成時回報新增的條目。
 
-- [ ] 1. 統計計算（純函式）
-  - [ ] 1.1 撰寫測試（紅）
+- [x] 1. 統計計算（純函式）
+  - [x] 1.1 撰寫測試（紅）
     - 建立 `domain/statistics/duty-statistics.ts` 最小骨架（`StatisticsRow`、`DutyStatistics`、`calculateStatistics`，方法體 `throw new Error('not implemented')`）
     - `duty-statistics.spec.ts`：
       - 種子資料：`totalDuties` 62、`averageCount` 7.75；列順序依序為 R1-2、R2-1、R2-2、R3-2、R4-1、R4-2、R1-1、R3-1；`diffFromAverage` 前六列 0.25、後兩列 −0.75
@@ -23,15 +23,15 @@
     - 執行 `npx ng test --watch=false --include=src/app/domain/statistics/duty-statistics.spec.ts`，確認失敗原因為未實作
     - **暫停**：回報測試檔與涵蓋的驗收條件，等使用者確認後 commit（`test: 統計計算`）
     - _需求：2.1、2.2、2.4、3.1、3.2、5.1 到 5.4_
-  - [ ] 1.2 實作（綠）
+  - [x] 1.2 實作（綠）
     - 依設計文件「計算」實作；重用 `isHoliday`、`findConsecutiveDutyPairs`、`MONTHLY_DUTY_LIMIT`
     - domain 不得 import `@angular/*`
     - 執行同一測試指令，確認全部通過
     - commit（`feat: 統計計算`）
     - _需求：同 1.1_
 
-- [ ] 2. 統計頁狀態（StatisticsStore）
-  - [ ] 2.1 撰寫測試（紅）
+- [x] 2. 統計頁狀態（StatisticsStore）
+  - [x] 2.1 撰寫測試（紅）
     - 建立 `presentation/state/statistics.store.ts` 最小骨架（`StatisticsRowView`、signal 宣告，方法體 `throw new Error('not implemented')`）
     - `statistics.store.spec.ts`（store 非 root，於 `TestBed.configureTestingModule({ providers: [StatisticsStore, …] })` 提供；假 `DutyRepository`，以 `Subject` 推送班表；假 `ListStaffUseCase`；種子資料）：
       - 只推送醫師清單、班表尚未推送 → `status` 仍為 `loading`
@@ -46,13 +46,13 @@
     - 只跑 `statistics.store.spec.ts`，確認失敗原因為未實作
     - **暫停**：回報測試檔與涵蓋的驗收條件，等使用者確認後 commit（`test: 統計頁狀態`）
     - _需求：1.4、1.5、2.3、3.1 到 3.5、4.1、5.5_
-  - [ ] 2.2 實作（綠）
+  - [x] 2.2 實作（綠）
     - 實作 `StatisticsStore`（見設計文件「狀態」）
     - 只跑同一測試檔，確認全部通過
     - commit（`feat: 統計頁狀態`）
     - _需求：同 2.1_
 
-- [ ] 3. 畫面：統計頁、導覽列、路由
+- [x] 3. 畫面：統計頁、導覽列、路由
   - 依 `tdd.md` 第 2 節，純顯示元件不屬於 TDD 循環；元件測試為選填，延後補
   - `presentation/pages/statistics/`：標題、平均與總數、`<table>`（`<caption>`、`<th scope="col">`、醫師欄 `<th scope="row">`）、標示欄（「⚠」`aria-hidden`、文字完整）、無資料提示、載入中提示（不顯示表格與「沒有資料」）、載入失敗訊息與「重試」按鈕、小螢幕水平捲動
   - `MainLayoutComponent`：導覽列加「值班統計」（`routerLink`、`routerLinkActive`；目前頁面標示沿用 US-3：`aria-current="page"`、粗體、底線、前綴「▸」`aria-hidden`）
@@ -69,7 +69,7 @@
     - 依 `playwright-e2e` steering；情境：統計頁顯示 62 與 7.75、R2-2 標示連續值班
     - _需求：5_
 
-- [ ] 4. 最終 checkpoint
+- [x] 4. 最終 checkpoint
   - 依序執行並只看彙總：`npm run format:check`、`npx ng lint`、全量 `npx ng test --watch=false`、`npx ng build`
   - 只啟動前端（`npx ng serve`，背景程序），先清除 `localStorage['dutyswap.v1']` 重新載入，在瀏覽器核對（申請頁開啟時身分下拉被鎖定，見 US-2 需求 2.9；切換身分前先按「取消」或「回月曆」離開申請頁）：
     - 導覽列有「值班統計」；身分「未選擇」也能開頁
