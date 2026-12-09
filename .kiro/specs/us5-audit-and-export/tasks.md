@@ -9,7 +9,7 @@
 > 遇到新問題並解決後依 `ISSUE_FIXED` 規則寫入對應檔案，完成時回報新增的條目。
 
 - [ ] 1. 排序與 CSV 組裝（純函式）
-  - [ ] 1.1 撰寫測試（紅）
+  - [x] 1.1 撰寫測試（紅）
     - 建立最小骨架（`throw new Error('not implemented')`）：`domain/audit/sort-audit-entries.ts`；`application/services/roster-csv.ts`（`CSV_BOM`、`buildRosterCsv`、`csvFilename`）
     - `sort-audit-entries.spec.ts`：
       - 時間倒退：依序寫入 `2026-12-07 23:50`（A）、`2026-12-07 09:00`（B）→ 順序為 B、A（不看 `at`）
