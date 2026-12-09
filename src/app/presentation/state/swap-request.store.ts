@@ -1,7 +1,6 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SubmitSwapUseCase } from '../../application/use-cases/submit-swap.use-case';
-import { CHIEF_ID } from '../../core/config/app-settings';
 import { Duty } from '../../domain/entities/duty.entity';
 import { Staff } from '../../domain/entities/staff.entity';
 import { SwapDraft } from '../../domain/entities/swap-draft.entity';
@@ -66,8 +65,8 @@ export class SwapRequestStore {
 
   /** 檢查身分與班位歸屬；資料載入後才進入 ready。 */
   init(dutyId: string | null): void {
-    const requesterId = this.currentUser.staffId();
-    if (requesterId === null || requesterId === CHIEF_ID) {
+    const requesterId = this.currentUser.residentId();
+    if (requesterId === null) {
       this.markUnavailable(UnavailableReason.NO_IDENTITY);
       return;
     }

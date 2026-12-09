@@ -14,8 +14,8 @@
 > 已知問題與解法紀錄在 `~/.kiro/steering/frontend/ISSUE_FIXED.md`；遇到新問題並解決後依 `ISSUE_FIXED` 規則寫入，完成時回報新增的條目。
 > 撰寫第三方套件（Angular 的 `DestroyRef`、`takeUntilDestroyed`、`Router` 等）程式碼前，先用 Context7 查目前版本的文件。
 
-- [ ] 1. 測試資料與連續值班偵測
-  - [ ] 1.1 撰寫測試（紅）
+- [x] 1. 測試資料與連續值班偵測
+  - [x] 1.1 撰寫測試（紅）
     - 建立 `scripts/generate-seed-fixtures.mjs`：讀 `data/staff.json`、`roster.json`、`swaps_seed.json`，輸出 `src/app/testing/seed-fixtures.ts`（`SEED_STAFF`、`SEED_DUTIES`、`SEED_SWAPS`，使用 domain 型別與 enum，中文值轉成 enum，線別來自 `Line`）。腳本結尾對輸出檔執行 `prettier --write`，使其通過 `npm run format:check`（`.prettierignore` 沒排除 `src/`）。執行 `node scripts/generate-seed-fixtures.mjs`，確認輸出 8 位醫師、62 個班位、12 筆申請
     - `seed-fixtures.spec.ts`：斷言 8 位醫師、62 個班位、12 筆申請，且與 `seed.mapper` 對同一份 `data/*.json` 的結果完全一致（避免中文轉 enum 的對映漂移）。讀 JSON 的方式依專案測試環境決定（例如 `node:fs`，或在 spec 中 import JSON）。這個 spec 驗證的是測試資料，一開始就會通過，不屬於紅燈循環；紅燈只看下一個檔案
     - 建立 `domain/rules/schedule-state.entity.ts`（`ScheduleState`）、`consecutive-duty.ts` 最小骨架（`findConsecutiveDutyPairs`、`DutyPair`，方法體 `throw new Error('not implemented')`）。`evaluateSwap` 與 US-4 都用它
@@ -27,14 +27,14 @@
     - 執行 `npx ng test --watch=false --include=src/app/domain/rules/consecutive-duty.spec.ts`，確認失敗原因為未實作
     - **暫停**：回報測試檔（`seed-fixtures.spec.ts`、`consecutive-duty.spec.ts`）與涵蓋的驗收條件，等使用者確認後 commit（`test: 連續值班偵測`）
     - _需求：3.7、3.8_
-  - [ ] 1.2 實作（綠）
+  - [x] 1.2 實作（綠）
     - 實作兩個函式；domain 不得 import `@angular/*`
     - 執行同一測試指令，確認全部通過；`npm run format:check` 確認 fixtures 檔格式正確
     - commit（`feat: 連續值班偵測`）
     - _需求：3.7、3.8_
 
-- [ ] 2. 換班規則引擎（evaluateSwap）
-  - [ ] 2.1 撰寫測試（紅）
+- [x] 2. 換班規則引擎（evaluateSwap）
+  - [x] 2.1 撰寫測試（紅）
     - 建立 `domain/rules/duty-rules.constants.ts`（`MONTHLY_DUTY_LIMIT = 8`、`REASON_MAX_LENGTH = 200`）、`rule-code.vo.ts`、`rule-violation.entity.ts`、`domain/entities/swap-draft.entity.ts`（`SwapDraft` 為以 `type` 區分的 union：互換的 `dutyBackId` 為 `string`、代班為 `null`；另有 `toSwapDraft(swap: SwapRequest): SwapDraft` 骨架，方法體 `throw new Error('not implemented')`）
     - 把 `LINE_LABELS` 從 `shared/constants/labels.ts` 移到 `domain/value-objects/line.vo.ts`，原檔改為 `export { LINE_LABELS } from '../../domain/value-objects/line.vo';`，確認專案仍可編譯
     - 建立 `domain/rules/evaluate-swap.ts` 最小骨架（`throw new Error('not implemented')`）
@@ -60,14 +60,14 @@
     - 執行 `npx ng test --watch=false --include=src/app/domain/rules/evaluate-swap.spec.ts`，確認失敗原因為未實作
     - **暫停**：回報測試檔與涵蓋的驗收條件，等使用者確認後 commit（`test: 換班規則引擎`）
     - _需求：3.1 到 3.12_
-  - [ ] 2.2 實作（綠）
+  - [x] 2.2 實作（綠）
     - 依設計文件「evaluateSwap 的流程」與「訊息格式」實作；`toSwapDraft` 見設計文件「領域模型」
     - 執行同一測試指令，確認全部通過；再跑 `consecutive-duty.spec.ts` 確認沒壞
     - commit（`feat: 換班規則引擎`）
     - _需求：3.1 到 3.12_
 
-- [ ] 3. 申請用例與 repository
-  - [ ] 3.1 撰寫測試（紅）
+- [x] 3. 申請用例與 repository
+  - [x] 3.1 撰寫測試（紅）
     - 建立 `domain/entities/swap-id.ts`（`nextSwapId` 骨架）
     - 建立 `domain/repositories/duty.repository.ts`（`getAll`、`watchAll`）、`swap.repository.ts`（`getAll`、`watchAll`、`add`，`add` 為同步，回傳 `void`）；`staff.repository.ts` 新增 `getAll()`
     - **`AuditLogRepository.add` 改為同步**（US-1 已完成的檔案）：`domain/repositories/audit-log.repository.ts` 的 `add(entry): void`；`infrastructure/repositories/audit-log.repository.impl.ts` 的 `add` 先改成 `throw new Error('not implemented')` 骨架（原本是 `defer`，不訂閱不寫入）。用 `grep` 找出所有呼叫 `AuditLogRepository.add` 與其 spec 的地方，一併更新成同步用法（呼叫後不需要 subscribe）
@@ -81,15 +81,15 @@
     - 只跑這三個測試檔，確認失敗原因為未實作
     - **暫停**：回報測試檔與涵蓋的驗收條件，等使用者確認後 commit（`test: 換班申請用例`）
     - _需求：4.1、4.2、4.3、4.4、4.5、4.7、4.8_
-  - [ ] 3.2 實作（綠）
+  - [x] 3.2 實作（綠）
     - 實作 `nextSwapId`、`SubmitSwapUseCase`（見設計文件「申請用例」）
     - 實作 `AuditLogRepositoryImpl.add`：直接 `this.data.audit.update(...)`，移除 `defer`、`of` 的使用；`infrastructure/services/system-clock.ts`；`infrastructure/repositories/duty.repository.impl.ts`、`swap.repository.impl.ts`（`add` 同步寫入 `ScheduleDataStore.swaps`）；`staff.repository.impl.ts` 補 `getAll`；`app.config.ts` 綁定 `DutyRepository`、`SwapRepository`、`Clock`
     - 只跑同一組測試檔，加上先前受 `AuditLogRepository` 影響的 spec，確認全部通過；執行 `npx ng build` 確認可編譯
     - commit（`feat: 換班申請用例`）
     - _需求：4.1、4.2、4.3、4.4、4.5、4.8_
 
-- [ ] 4. 申請頁狀態（StaffStore、SwapRequestStore）
-  - [ ] 4.1 撰寫測試（紅）
+- [x] 4. 申請頁狀態（StaffStore、SwapRequestStore）
+  - [x] 4.1 撰寫測試（紅）
     - 建立 `presentation/state/staff.store.ts`、`swap-request.store.ts` 最小骨架
     - `staff.store.spec.ts`：`load()` 後 `staff()` 有 8 位且 `CurrentUserStore.setKnownStaffIds` 以 8 個編號被呼叫；`nameOf('R1-1')` 回傳姓名；`nameOf('X')` 回傳 `X`
     - `swap-request.store.spec.ts`（mock `SubmitSwapUseCase`、`DutyRepository`、`StaffStore`；`CurrentUserStore` 設為 R1-1，要換出的班位為 D017）：
@@ -102,13 +102,13 @@
     - 只跑這兩個測試檔，確認失敗原因為未實作
     - **暫停**：回報測試檔與涵蓋的驗收條件，等使用者確認後 commit（`test: 申請頁狀態`）
     - _需求：2.1 到 2.7、4.6、4.7_
-  - [ ] 4.2 實作（綠）
+  - [x] 4.2 實作（綠）
     - 實作兩個 store（見設計文件「狀態」）；`SwapRequestStore` 以 `inject(DestroyRef)` 搭配 `takeUntilDestroyed` 取消 `watchAll()` 訂閱；身分判斷用 `CHIEF_ID`
     - 只跑同一組測試檔，確認全部通過
     - commit（`feat: 申請頁狀態`）
     - _需求：2.1 到 2.7、4.6、4.7_
 
-- [ ] 5. 月曆入口、身分鎖定與申請頁骨架
+- [x] 5. 月曆入口、身分鎖定與申請頁骨架
   - 依 `tdd.md` 第 2 節，純顯示與接線不屬於 TDD 循環；元件測試為選填，延後補（見任務 6 的選填項）
   - `CalendarGridComponent`：新增 `selectableStaffId` input、`dutySelected` output；`SlotView` 新增 `dutyId`、`selectable`；可點擊班位以 `<button type="button">` 呈現，`aria-label` 為「申請換班：12月9日 一線，住院醫師R1-1（虛構）」（含姓名）、「✎」前綴、焦點樣式
   - `RosterCalendarPageComponent`：傳入 `selectableStaffId`（目前身分為 `null` 或 `CHIEF_ID` 時傳 `null`），接到 `dutySelected` 後導向 `/swap/new?dutyId=`
@@ -119,7 +119,7 @@
   - commit（`feat: 月曆換班入口`）
   - _需求：1.1 到 1.6、2.1、2.6、2.7、2.8、2.9、5.4_
 
-- [ ] 6. 申請頁表單、違規清單與確認區
+- [x] 6. 申請頁表單、違規清單與確認區
   - 依 `tdd.md` 第 2 節，純顯示元件不屬於 TDD 循環
   - 表單：申請人（目前身分姓名，唯讀文字，不是輸入欄；`requesterId` 來自 `CurrentUserStore`，表單不提供修改）、換班類型（互換、代班，預設互換）、對象下拉（`targetOptions`）、「對方要換給我的班位」下拉（只有互換時顯示，`dutyBackOptions`）、原因文字欄（`maxlength="200"`，顯示字數「n / 200」，必填標示）；所有欄位有 `<label>`；送出按鈕依 `canSubmit` 停用
   - 違規清單：`role="alert"`，每筆顯示規則名稱、說明文字、日期，以文字呈現（不只靠顏色或圖示）；送出後焦點移到違規清單或確認訊息
@@ -139,7 +139,7 @@
     - 依 `playwright-e2e` steering；情境：身分 R1-2 → 點 12/21 一線 → 代班給 R1-1、原因「補休」→ 顯示 `SW13` 待對方同意；身分 R2-2 → 點 12/20 一線 → 代班給 R1-1 → 顯示連續值班 12/14、12/15；身分 R1-1 → 點 12/9 一線 → 互換 R1-2 的 12/7 → 顯示過去日期 12/7 與連續值班 12/9、12/10
     - _需求：3、4_
 
-- [ ] 7. 最終 checkpoint
+- [x] 7. 最終 checkpoint
   - 依序執行並只看彙總：`npm run format:check`、`npx ng lint`、全量 `npx ng test --watch=false`、`npx ng build`
   - 只啟動前端（`npx ng serve`，背景程序），在瀏覽器（Playwright 或手動截圖）核對。申請頁開著時身分下拉被鎖定，所以換身分前先按「取消」或「回月曆」：
     - 身分 R1-1：月曆上只有 7 個自己的班位是按鈕；身分「未選擇」或「總醫師（CHIEF）」時沒有按鈕；用 Tab 與 Enter 可以進入申請頁；按鈕的可及名稱含姓名

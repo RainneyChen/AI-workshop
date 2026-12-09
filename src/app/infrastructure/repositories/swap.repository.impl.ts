@@ -18,7 +18,15 @@ export class SwapRepositoryImpl extends SwapRepository {
     return this.data.initialize().pipe(switchMap(() => watchSignal(this.injector, () => this.data.swaps())));
   }
 
+  getById(id: string): SwapRequest | undefined {
+    return this.data.swaps().find((swap) => swap.id === id);
+  }
+
   add(swap: SwapRequest): void {
     this.data.swaps.update((swaps) => [...swaps, swap]);
+  }
+
+  update(swap: SwapRequest): void {
+    this.data.swaps.update((swaps) => swaps.map((existing) => (existing.id === swap.id ? swap : existing)));
   }
 }

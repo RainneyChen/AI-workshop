@@ -39,6 +39,20 @@ describe('CurrentUserStore', () => {
     expect(reloaded.staffId()).toBe('CHIEF');
   });
 
+  it('residentId：CHIEF 為 null、醫師編號為該編號、未選擇為 null', () => {
+    const store = createStore();
+    store.setKnownStaffIds(KNOWN_IDS);
+
+    store.set('CHIEF');
+    expect(store.residentId()).toBeNull();
+
+    store.set('R1-1');
+    expect(store.residentId()).toBe('R1-1');
+
+    store.set(null);
+    expect(store.residentId()).toBeNull();
+  });
+
   it('sessionStorage 內的 id 不在醫師清單 → staffId 為 null', () => {
     sessionStorage.setItem(CURRENT_STAFF_STORAGE_KEY, 'X-9');
     const store = createStore();

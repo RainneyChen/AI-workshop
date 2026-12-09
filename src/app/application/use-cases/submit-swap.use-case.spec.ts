@@ -30,14 +30,20 @@ describe('SubmitSwapUseCase', () => {
         },
         {
           provide: DutyRepository,
-          useValue: { getAll: () => SEED_DUTIES, watchAll: () => of(SEED_DUTIES) } satisfies DutyRepository,
+          useValue: {
+            getAll: () => SEED_DUTIES,
+            watchAll: () => of(SEED_DUTIES),
+            update: () => undefined,
+          } satisfies DutyRepository,
         },
         {
           provide: SwapRepository,
           useValue: {
             getAll: () => SEED_SWAPS,
+            getById: (id: string) => SEED_SWAPS.find((swap) => swap.id === id),
             watchAll: () => of(SEED_SWAPS),
             add: swapAdd,
+            update: () => undefined,
           } satisfies SwapRepository,
         },
         {

@@ -34,4 +34,10 @@ describe('StaffStore', () => {
     expect(store.nameOf('R1-1')).toBe('住院醫師R1-1（虛構）');
     expect(store.nameOf('X')).toBe('X');
   });
+
+  it('nameOf：CHIEF 回傳「總醫師（CHIEF）」', () => {
+    store.load();
+
+    expect(store.nameOf('CHIEF')).toBe('總醫師（CHIEF）');
+  });
 });

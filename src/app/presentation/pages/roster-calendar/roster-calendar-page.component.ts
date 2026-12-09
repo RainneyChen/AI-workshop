@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { CHIEF_ID, ROSTER_MONTH } from '../../../core/config/app-settings';
+import { ROSTER_MONTH } from '../../../core/config/app-settings';
 import { CalendarGridComponent } from '../../components/calendar-grid/calendar-grid.component';
 import { DutySummaryCardComponent } from '../../components/duty-summary-card/duty-summary-card.component';
 import { ViewerToolbarComponent } from '../../components/viewer-toolbar/viewer-toolbar.component';
@@ -27,10 +27,7 @@ export class RosterCalendarPageComponent implements OnInit {
   protected readonly isLoading = computed(() => this.store.status() === 'idle' || this.store.status() === 'loading');
 
   /** 未選擇身分或總醫師時沒有可申請換班的班位。 */
-  protected readonly selectableStaffId = computed(() => {
-    const staffId = this.currentUser.staffId();
-    return staffId === null || staffId === CHIEF_ID ? null : staffId;
-  });
+  protected readonly selectableStaffId = computed(() => this.currentUser.residentId());
 
   ngOnInit(): void {
     this.store.load();

@@ -17,4 +17,9 @@ export class DutyRepositoryImpl extends DutyRepository {
   watchAll(): Observable<readonly Duty[]> {
     return this.data.initialize().pipe(switchMap(() => watchSignal(this.injector, () => this.data.duties())));
   }
+
+  update(duties: readonly Duty[]): void {
+    const replacements = new Map(duties.map((duty) => [duty.dutyId, duty]));
+    this.data.duties.update((current) => current.map((duty) => replacements.get(duty.dutyId) ?? duty));
+  }
 }
