@@ -16,9 +16,7 @@ function duty(dutyId: string, date: string, staffId: string, line: Line = Line.F
 
 /** 同一位醫師在 2026-12 的指定日期各一個一線班位。 */
 function dutiesOn(staffId: string, days: readonly number[], idPrefix: string): Duty[] {
-  return days.map((day, index) =>
-    duty(`${idPrefix}${index + 1}`, `2026-12-${String(day).padStart(2, '0')}`, staffId),
-  );
+  return days.map((day, index) => duty(`${idPrefix}${index + 1}`, `2026-12-${String(day).padStart(2, '0')}`, staffId));
 }
 
 describe('StatisticsStore', () => {
@@ -144,10 +142,7 @@ describe('StatisticsStore', () => {
 
   describe('標示文字', () => {
     it('同一天兩班 → 連續值班 12/10 同一天兩班', () => {
-      const duties = [
-        duty('X1', '2026-12-10', 'R1-1', Line.FIRST),
-        duty('X2', '2026-12-10', 'R1-1', Line.SECOND),
-      ];
+      const duties = [duty('X1', '2026-12-10', 'R1-1', Line.FIRST), duty('X2', '2026-12-10', 'R1-1', Line.SECOND)];
 
       const store = loadedStore(SEED_STAFF, duties);
 
