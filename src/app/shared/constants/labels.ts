@@ -1,4 +1,5 @@
 import { IssueType } from '../../domain/consistency/check-consistency';
+import { AuditAction } from '../../domain/value-objects/audit-action.vo';
 import { DayOfWeek } from '../../domain/value-objects/day-of-week.vo';
 import { RuleCode } from '../../domain/rules/rule-code.vo';
 import { SwapAction } from '../../domain/swap/swap-action.vo';
@@ -35,6 +36,15 @@ export const SWAP_ACTION_LABELS: Readonly<Record<SwapAction, string>> = {
   [SwapAction.REJECT]: '拒絕',
   [SwapAction.WITHDRAW]: '撤回',
   [SwapAction.APPROVE]: '核准',
+};
+
+/** 異動紀錄的動作名稱。 */
+export const AUDIT_ACTION_LABELS: Readonly<Record<AuditAction, string>> = {
+  [AuditAction.CREATE]: '建立',
+  [AuditAction.AGREE]: '同意',
+  [AuditAction.REJECT]: '拒絕',
+  [AuditAction.WITHDRAW]: '撤回',
+  [AuditAction.APPROVE]: '核准',
 };
 
 /** 違規規則的顯示名稱（說明文字由 domain 的 RuleViolation.message 提供）。 */

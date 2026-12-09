@@ -34,7 +34,7 @@
     - _需求：同 1.1_
 
 - [ ] 2. 異動紀錄頁狀態（AuditStore）
-  - [ ] 2.1 撰寫測試（紅）
+  - [x] 2.1 撰寫測試（紅）
     - 在 `shared/constants/labels.ts` 新增 `AUDIT_ACTION_LABELS`（建立、同意、拒絕、撤回、核准）
     - 建立 `application/use-cases/export-roster-csv.use-case.ts`、`infrastructure/services/file-download.service.ts`、`presentation/state/audit.store.ts` 最小骨架（`AuditRowView`、signal 宣告，方法體 `throw new Error('not implemented')`）
     - `audit.store.spec.ts`（store 非 root，於 `TestBed.configureTestingModule({ providers: [AuditStore, …] })` 提供；假 `AuditLogRepository`（以 `Subject` 推送）、`StaffStore`、`ExportRosterCsvUseCase`、`FileDownloadService`）：
