@@ -8,7 +8,7 @@
 > **前置條件**：US-1 到 US-3 已完成（`AuditLogRepository`、`AuditEntry`、`buildMonthRoster`、`applySwap`、`StaffStore.nameOf`、導覽列、`testing/seed-fixtures.ts` 已存在）。US-4 可有可無，兩者互不依賴。
 > 遇到新問題並解決後依 `ISSUE_FIXED` 規則寫入對應檔案，完成時回報新增的條目。
 
-- [ ] 1. 排序與 CSV 組裝（純函式）
+- [x] 1. 排序與 CSV 組裝（純函式）
   - [x] 1.1 撰寫測試（紅）
     - 建立最小骨架（`throw new Error('not implemented')`）：`domain/audit/sort-audit-entries.ts`；`application/services/roster-csv.ts`（`CSV_BOM`、`buildRosterCsv`、`csvFilename`）
     - `sort-audit-entries.spec.ts`：
@@ -27,7 +27,7 @@
     - 只跑 `sort-audit-entries.spec.ts`、`roster-csv.spec.ts`，確認失敗原因為未實作；另跑 `schedule-data.store.spec.ts` 確認通過
     - **暫停**：回報測試檔與涵蓋的驗收條件，等使用者確認後 commit（`test: 排序與 CSV 組裝`，含 `schedule-data.store.spec.ts` 的新案例）
     - _需求：1.6、2.4、3.2 到 3.8_
-  - [ ] 1.2 實作（綠）
+  - [x] 1.2 實作（綠）
     - 實作三個函式與 `escapeCsvField`（見設計文件「純函式」）；`sortAuditEntries` 只依寫入順序（回傳反轉後的新陣列，不對輸入呼叫 `reverse`／`sort`）；domain 不得 import `@angular/*`
     - 只跑同一組測試檔，確認全部通過
     - commit（`feat: 排序與 CSV 組裝`）
