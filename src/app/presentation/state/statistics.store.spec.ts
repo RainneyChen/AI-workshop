@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Subject } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { ListStaffUseCase } from '../../application/use-cases/list-staff.use-case';
 import { Duty } from '../../domain/entities/duty.entity';
 import { Staff } from '../../domain/entities/staff.entity';
@@ -48,6 +48,7 @@ describe('StatisticsStore', () => {
               return subject;
             },
             update: () => undefined,
+            seedDuties: () => of(SEED_DUTIES),
           } satisfies DutyRepository,
         },
         { provide: LoggerService, useValue: logger },

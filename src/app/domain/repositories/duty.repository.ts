@@ -7,4 +7,6 @@ export abstract class DutyRepository {
   abstract watchAll(): Observable<readonly Duty[]>;
   /** 依 dutyId 取代班表中對應的班位；同步寫入。 */
   abstract update(duties: readonly Duty[]): void;
+  /** 種子班表（roster.json 的初始班表），不隨核准改變；供一致性檢查比對外部匯入的已核准申請。 */
+  abstract seedDuties(): Observable<readonly Duty[]>;
 }

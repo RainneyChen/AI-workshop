@@ -31,6 +31,16 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./presentation/pages/statistics/statistics-page.component').then((m) => m.StatisticsPageComponent),
       },
+      {
+        path: 'consistency',
+        loadComponent: () =>
+          import('./presentation/pages/consistency/consistency-page.component').then((m) => m.ConsistencyPageComponent),
+      },
+      {
+        path: 'audit',
+        loadComponent: () =>
+          import('./presentation/pages/audit/audit-page.component').then((m) => m.AuditPageComponent),
+      },
     ],
   },
 ];

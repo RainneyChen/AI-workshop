@@ -1,0 +1,66 @@
+<div class="page-header">
+  <h2 class="page-title">異動紀錄</h2>
+  <div class="export">
+    <button type="button" [disabled]="store.exporting()" (click)="store.exportCsv()">匯出班表（CSV）</button>
+    @if (store.exportError()) {
+      <p class="export-error" role="alert">匯出失敗，請再試一次</p>
+    }
+  </div>
+</div>
+
+@switch (store.status()) {
+  @case ('loading') {
+    <p role="status">載入中…</p>
+  }
+  @case ('error') {
+    <div class="state error" role="alert">
+      <p>{{ errorMessage }}</p>
+      <button type="button" (click)="store.load()">重試</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (store.rows().length === 0) {
+      <p class="notice" role="status">目前沒有異動紀錄</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="audit-table">
+          <caption>
+            依寫入順序由新到舊排列
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">時間</th>
+              <th scope="col">身分</th>
+              <th scope="col">申請編號</th>
+              <th scope="col">動作</th>
+              <th scope="col">前一狀態</th>
+              <th scope="col">後一狀態</th>
+              <th scope="col">班位異動</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of store.rows(); track row.key) {
+              <tr>
+                <td class="nowrap">{{ row.at }}</td>
+                <td class="nowrap">{{ row.actorName }}</td>
+                <td>{{ row.swapId }}</td>
+                <td class="nowrap">{{ row.actionLabel }}</td>
+                <td class="nowrap">{{ row.beforeText }}</td>
+                <td class="nowrap">{{ row.afterText }}</td>
+                <td>
+                  @if (row.changeTexts.length > 0) {
+                    <ul class="changes">
+                      @for (change of row.changeTexts; track $index) {
+                        <li>{{ change }}</li>
+                      }
+                    </ul>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+}

@@ -1,3 +1,5 @@
+import { IssueType } from '../../domain/consistency/check-consistency';
+import { AuditAction } from '../../domain/value-objects/audit-action.vo';
 import { DayOfWeek } from '../../domain/value-objects/day-of-week.vo';
 import { RuleCode } from '../../domain/rules/rule-code.vo';
 import { SwapAction } from '../../domain/swap/swap-action.vo';
@@ -36,6 +38,15 @@ export const SWAP_ACTION_LABELS: Readonly<Record<SwapAction, string>> = {
   [SwapAction.APPROVE]: '核准',
 };
 
+/** 異動紀錄的動作名稱。 */
+export const AUDIT_ACTION_LABELS: Readonly<Record<AuditAction, string>> = {
+  [AuditAction.CREATE]: '建立',
+  [AuditAction.AGREE]: '同意',
+  [AuditAction.REJECT]: '拒絕',
+  [AuditAction.WITHDRAW]: '撤回',
+  [AuditAction.APPROVE]: '核准',
+};
+
 /** 違規規則的顯示名稱（說明文字由 domain 的 RuleViolation.message 提供）。 */
 export const RULE_CODE_LABELS: Readonly<Record<RuleCode, string>> = {
   [RuleCode.STAFF_NOT_FOUND]: '醫師不存在',
@@ -46,4 +57,16 @@ export const RULE_CODE_LABELS: Readonly<Record<RuleCode, string>> = {
   [RuleCode.PAST_DATE]: '過去日期',
   [RuleCode.CONSECUTIVE_DUTY]: '連續值班',
   [RuleCode.MONTHLY_LIMIT_EXCEEDED]: '月超過 8 班',
+};
+
+/** 一致性檢查的問題類型顯示名稱（說明文字由 domain 的 ConsistencyIssue.description 提供）。 */
+export const ISSUE_TYPE_LABELS: Readonly<Record<IssueType, string>> = {
+  [IssueType.APPROVED_NOT_APPLIED]: '已核准卻未改班表',
+  [IssueType.STAFF_NOT_FOUND]: '醫師不存在',
+  [IssueType.SAME_STAFF]: '申請人與對象相同',
+  [IssueType.DUTY_NOT_FOUND]: '班號不存在',
+  [IssueType.OWNER_MISMATCH]: '班位持有人不符',
+  [IssueType.CROSS_LINE]: '跨線別',
+  [IssueType.PAST_DATE]: '過去的班',
+  [IssueType.CONSECUTIVE_DUTY]: '連續值班',
 };

@@ -1,8 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { Observable, of } from 'rxjs';
+import { AuditEntry } from '../../domain/entities/audit-entry.entity';
 import { Duty } from '../../domain/entities/duty.entity';
 import { Staff } from '../../domain/entities/staff.entity';
+import { AuditAction } from '../../domain/value-objects/audit-action.vo';
 import { Line } from '../../domain/value-objects/line.vo';
+import { SwapStatus } from '../../domain/value-objects/swap-status.vo';
 import { SeedData } from '../seed/seed.dto';
 import { SeedDataLoader } from '../seed/seed-data.loader';
 import { ScheduleDataStore } from './schedule-data.store';
@@ -101,5 +104,28 @@ describe('ScheduleDataStore', () => {
 
     expect(store.duties()).toEqual(DUTIES);
     expect(JSON.parse(localStorage.getItem(KEY) ?? 'null').duties).toEqual(DUTIES);
+  });
+
+  it('寫入一筆異動紀錄後 reset() → audit() 為空、localStorage 的 audit 為空陣列', () => {
+    const entry: AuditEntry = {
+      at: '2026-12-07 10:00',
+      actorId: 'R1-1',
+      swapId: 'SW13',
+      action: AuditAction.CREATE,
+      before: null,
+      after: SwapStatus.PENDING_TARGET,
+      dutyChanges: [],
+    };
+    const store = createStore();
+    store.initialize().subscribe();
+    store.audit.set([entry]);
+    TestBed.tick();
+    expect(JSON.parse(localStorage.getItem(KEY) ?? 'null').audit).toEqual([entry]);
+
+    store.reset().subscribe();
+    TestBed.tick();
+
+    expect(store.audit()).toEqual([]);
+    expect(JSON.parse(localStorage.getItem(KEY) ?? 'null').audit).toEqual([]);
   });
 });

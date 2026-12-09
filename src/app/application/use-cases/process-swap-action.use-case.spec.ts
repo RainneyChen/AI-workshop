@@ -56,6 +56,7 @@ function setup(initial: { duties?: readonly Duty[]; swaps?: readonly SwapRequest
           getAll: () => duties,
           watchAll: () => of(duties),
           update: dutyUpdate,
+          seedDuties: () => of(duties),
         } satisfies DutyRepository,
       },
       {

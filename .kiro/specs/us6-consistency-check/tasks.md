@@ -9,8 +9,8 @@
 > 遇到新問題並解決後依 `ISSUE_FIXED` 規則寫入對應檔案，完成時回報新增的條目。
 > **已決定**：「班位持有人不符」列為第六種問題（`OWNER_MISMATCH`）。US-2 的 `NOT_DUTY_OWNER` 違規 `dates` 為該班位日期（US-2 設計與 tasks 已同步）。
 
-- [ ] 1. 一致性檢查（純函式）
-  - [ ] 1.1 撰寫測試（紅）
+- [x] 1. 一致性檢查（純函式）
+  - [x] 1.1 撰寫測試（紅）
     - 建立 `domain/consistency/check-consistency.ts` 最小骨架（`IssueType`、`ConsistencyIssue`、`checkConsistency`，方法體 `throw new Error('not implemented')`）
     - `check-consistency.spec.ts`（`SEED_*` 資料、baseDate `'2026-12-07'`；除另有說明外 `systemApprovedSwapIds` 為空集合、`seedDuties` 為 `SEED_DUTIES`）：
       - 種子資料 → 恰好 13 筆，依序為（申請、類型、`dates`）：`SW01` 連續值班 [12-09, 12-10]；`SW01` 連續值班 [12-17, 12-18]；`SW03` 連續值班 [12-11, 12-12]；`SW03` 連續值班 [12-14, 12-15]；`SW04` 連續值班 [12-11, 12-12]；`SW08` 已核准卻未改班表 [12-09, 12-16]；`SW09` 連續值班 [12-14, 12-15]；`SW10` 班號不存在 []；`SW11` 跨線別 [12-11]；`SW11` 連續值班 [12-11, 12-12]；`SW11` 連續值班 [12-14, 12-15]；`SW12` 過去的班 [12-01]；`SW12` 連續值班 [12-01, 12-02]
@@ -33,15 +33,15 @@
     - 執行 `npx ng test --watch=false --include=src/app/domain/consistency/check-consistency.spec.ts`，確認失敗原因為未實作
     - **暫停**：回報測試檔與涵蓋的驗收條件，等使用者確認後 commit（`test: 一致性檢查`）
     - _需求：1.1 到 1.6、2.2、2.3、4.1 到 4.8_
-  - [ ] 1.2 實作（綠）
+  - [x] 1.2 實作（綠）
     - 依設計文件「流程」實作：進行中的申請以 `evaluateSwap(state, toSwapDraft(swap), baseDate)` 呼叫（`toSwapDraft` 由 US-2 提供）並依代碼對應；已核准的申請：在 `systemApprovedSwapIds` 中則略過，否則比對 `seedDuties` 檢查「已反映」；排序規則依設計文件
     - domain 不得 import `@angular/*`
     - 執行同一測試指令，確認全部通過
     - commit（`feat: 一致性檢查`）
     - _需求：同 1.1_
 
-- [ ] 2. 檢查狀態（ConsistencyStore）
-  - [ ] 2.1 撰寫測試（紅）
+- [x] 2. 檢查狀態（ConsistencyStore）
+  - [x] 2.1 撰寫測試（紅）
     - 在 `shared/constants/labels.ts` 新增 `ISSUE_TYPE_LABELS`（已核准卻未改班表、醫師不存在、申請人與對象相同、班號不存在、班位持有人不符、跨線別、過去的班、連續值班）
     - 建立 `presentation/state/consistency.store.ts` 最小骨架（`ConsistencyIssueView`、signal 與 computed 宣告，方法體 `throw new Error('not implemented')`）
     - `domain/repositories/duty.repository.ts` 新增抽象方法 `seedDuties(): Observable<readonly Duty[]>`（只新增）；`DutyRepositoryImpl.seedDuties()` 先以 `throw new Error('not implemented')` 骨架，既有 spec 中的 `DutyRepository` 測試替身（`useValue` 物件）若因型別檢查失敗再補上 `seedDuties`，確認專案可編譯
@@ -58,14 +58,14 @@
     - 只跑 `consistency.store.spec.ts`，確認失敗原因為未實作
     - **暫停**：回報測試檔與涵蓋的驗收條件，等使用者確認後 commit（`test: 檢查狀態`）
     - _需求：1.2、2.1、2.4、2.7、2.8、3.2、3.4_
-  - [ ] 2.2 實作（綠）
+  - [x] 2.2 實作（綠）
     - 實作 `ConsistencyStore`（見設計文件「狀態」），`BASE_DATE` 取自 token
     - 實作 `DutyRepositoryImpl.seedDuties()`：`SeedDataLoader.load()` 取 `duties`，`shareReplay(1)`（由 checkpoint 驗證：種子 `SW08` 出現即代表種子班表有正確取得）
     - 只跑同一測試檔，確認全部通過
     - commit（`feat: 檢查狀態`）
     - _需求：同 2.1_
 
-- [ ] 3. 畫面：檢查頁、導覽列數量、路由
+- [x] 3. 畫面：檢查頁、導覽列數量、路由
   - 依 `tdd.md` 第 2 節，純顯示元件不屬於 TDD 循環；元件測試為選填，延後補
   - `presentation/pages/consistency/`：標題、「共 N 筆問題，涉及 M 筆申請」與「系統只列出問題，不會自動修正」（`aria-live="polite"`）、`<table>`（`<th scope="col">`；欄位：申請、申請狀態、問題類型、說明、相關日期）、無問題時顯示「沒有發現問題」、載入中提示（不顯示表格、統計文字與「沒有發現問題」）、載入失敗訊息與「重試」按鈕（呼叫 `load()`）、小螢幕水平捲動；不放任何修正類按鈕
   - `MainLayoutComponent`：導覽列加「一致性檢查」，文字用 `navLabel()`、`aria-label` 用 `navAriaLabel()`；`routerLink`、`routerLinkActive`，目前頁面標示沿用 US-3（`aria-current="page"`、粗體、底線、前綴「▸」`aria-hidden`）；`ngOnInit` 呼叫 `ConsistencyStore.load()`
@@ -82,7 +82,7 @@
     - 依 `playwright-e2e` steering；情境：開啟系統導覽列顯示「一致性檢查（13）」；進入頁面列出 13 筆
     - _需求：3、4_
 
-- [ ] 4. 最終 checkpoint
+- [x] 4. 最終 checkpoint
   - 依序執行並只看彙總：`npm run format:check`、`npx ng lint`、全量 `npx ng test --watch=false`、`npx ng build`
   - 只啟動前端（`npx ng serve`，背景程序），先清除 `localStorage['dutyswap.v1']` 重新載入，在瀏覽器核對（申請頁開啟時身分下拉被鎖定，見 US-2 需求 2.9；切換身分前先按「取消」或「回月曆」離開申請頁）：
     - 剛開啟系統（停在月曆頁）導覽列就顯示「一致性檢查（13）」；身分「未選擇」也看得到
