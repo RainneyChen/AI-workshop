@@ -76,7 +76,7 @@
     - 依 `playwright-e2e` steering；情境：走完 `SW02` → 紀錄頁出現「同意」與「核准」兩筆、最新的在最上面 → 匯出檔案前三個位元組為 `EF BB BF`
     - _需求：2、3_
 
-- [ ] 4. 最終 checkpoint
+- [x] 4. 最終 checkpoint
   - 依序執行並只看彙總：`npm run format:check`、`npx ng lint`、全量 `npx ng test --watch=false`、`npx ng build`
   - 只啟動前端（`npx ng serve`，背景程序），先清除 `localStorage['dutyswap.v1']` 重新載入，在瀏覽器核對（申請頁開啟時身分下拉被鎖定，見 US-2 需求 2.9；切換身分前先按「取消」或「回月曆」離開申請頁）：
     - 導覽列有「異動紀錄」；身分「未選擇」也能開頁；一開始顯示「目前沒有異動紀錄」
