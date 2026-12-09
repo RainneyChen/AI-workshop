@@ -22,4 +22,8 @@ export class DutyRepositoryImpl extends DutyRepository {
     const replacements = new Map(duties.map((duty) => [duty.dutyId, duty]));
     this.data.duties.update((current) => current.map((duty) => replacements.get(duty.dutyId) ?? duty));
   }
+
+  seedDuties(): Observable<readonly Duty[]> {
+    throw new Error('not implemented');
+  }
 }

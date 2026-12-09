@@ -46,6 +46,7 @@ describe('SwapRequestStore', () => {
             getAll: () => SEED_DUTIES,
             watchAll: () => of(SEED_DUTIES),
             update: () => undefined,
+            seedDuties: () => of(SEED_DUTIES),
           } satisfies DutyRepository,
         },
         {

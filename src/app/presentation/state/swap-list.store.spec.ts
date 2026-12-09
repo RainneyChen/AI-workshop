@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ReplaySubject } from 'rxjs';
+import { ReplaySubject, of } from 'rxjs';
 import { ProcessSwapActionUseCase } from '../../application/use-cases/process-swap-action.use-case';
 import { Duty } from '../../domain/entities/duty.entity';
 import { SwapRequest } from '../../domain/entities/swap-request.entity';
@@ -72,6 +72,7 @@ describe('SwapListStore', () => {
             getAll: () => [],
             watchAll: () => duties$.asObservable(),
             update: () => undefined,
+            seedDuties: () => of(SEED_DUTIES),
           } satisfies DutyRepository,
         },
         {
