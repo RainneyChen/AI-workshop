@@ -211,12 +211,10 @@ describe('ProcessSwapActionUseCase', () => {
 
     expect(byTarget).toEqual({ ok: true, swap: { ...seed('SW02'), status: SwapStatus.REJECTED } });
     expect(byChief).toEqual({ ok: true, swap: { ...seed('SW03'), status: SwapStatus.REJECTED } });
-    expect(world.audit.map((entry) => [entry.swapId, entry.actorId, entry.action, entry.before, entry.after])).toEqual(
-      [
-        ['SW02', 'R2-1', AuditAction.REJECT, SwapStatus.PENDING_TARGET, SwapStatus.REJECTED],
-        ['SW03', CHIEF_ID, AuditAction.REJECT, SwapStatus.PENDING_CHIEF, SwapStatus.REJECTED],
-      ],
-    );
+    expect(world.audit.map((entry) => [entry.swapId, entry.actorId, entry.action, entry.before, entry.after])).toEqual([
+      ['SW02', 'R2-1', AuditAction.REJECT, SwapStatus.PENDING_TARGET, SwapStatus.REJECTED],
+      ['SW03', CHIEF_ID, AuditAction.REJECT, SwapStatus.PENDING_CHIEF, SwapStatus.REJECTED],
+    ]);
     expect(world.audit.every((entry) => entry.dutyChanges.length === 0)).toBe(true);
     expect(world.duties()).toEqual(SEED_DUTIES);
   });
