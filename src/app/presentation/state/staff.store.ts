@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { take } from 'rxjs';
 import { ListStaffUseCase } from '../../application/use-cases/list-staff.use-case';
 import { Staff } from '../../domain/entities/staff.entity';
+import { CHIEF_ID, CHIEF_NAME } from '../../domain/value-objects/chief.vo';
 import { LoggerService } from '../../infrastructure/services/logger.service';
 import { CurrentUserStore } from './current-user.store';
 
@@ -27,8 +28,9 @@ export class StaffStore {
       });
   }
 
-  /** 找不到時回傳 id 本身。 */
+  /** 總醫師回傳固定名稱；找不到時回傳 id 本身。 */
   nameOf(id: string): string {
+    if (id === CHIEF_ID) return CHIEF_NAME;
     return this.staff().find((member) => member.id === id)?.name ?? id;
   }
 }

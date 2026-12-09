@@ -1,5 +1,5 @@
 import { Injectable, Signal, computed, effect, inject, signal } from '@angular/core';
-import { CHIEF_ID } from '../../core/config/app-settings';
+import { CHIEF_ID } from '../../domain/value-objects/chief.vo';
 import { LoggerService } from '../../infrastructure/services/logger.service';
 
 export const CURRENT_STAFF_STORAGE_KEY = 'dutyswap.currentStaffId';
@@ -25,8 +25,11 @@ export class CurrentUserStore {
     return id === CHIEF_ID || known.includes(id) ? id : null;
   });
 
-  /** 最小骨架（TDD 紅燈）：尚未排除 CHIEF。 */
-  readonly residentId: Signal<string | null> = computed(() => this.staffId());
+  /** 醫師身分的 staffId；總醫師（CHIEF）沒有班位，視為 null。 */
+  readonly residentId: Signal<string | null> = computed(() => {
+    const id = this.staffId();
+    return id === CHIEF_ID ? null : id;
+  });
 
   constructor() {
     effect(() => this.logger.setUserId(this.staffId()));

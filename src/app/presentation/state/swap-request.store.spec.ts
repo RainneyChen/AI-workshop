@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { SubmitSwapUseCase } from '../../application/use-cases/submit-swap.use-case';
@@ -48,7 +48,13 @@ describe('SwapRequestStore', () => {
           provide: StaffStore,
           useValue: { staff: signal(SEED_STAFF), nameOf: (id: string): string => id },
         },
-        { provide: CurrentUserStore, useValue: { staffId: currentStaffId.asReadonly() } },
+        {
+          provide: CurrentUserStore,
+          useValue: {
+            staffId: currentStaffId.asReadonly(),
+            residentId: computed(() => (currentStaffId() === CHIEF_ID ? null : currentStaffId())),
+          },
+        },
       ],
     });
     return TestBed.inject(SwapRequestStore);
