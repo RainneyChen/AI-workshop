@@ -25,6 +25,9 @@ export class CurrentUserStore {
     return id === CHIEF_ID || known.includes(id) ? id : null;
   });
 
+  /** 最小骨架（TDD 紅燈）：尚未排除 CHIEF。 */
+  readonly residentId: Signal<string | null> = computed(() => this.staffId());
+
   constructor() {
     effect(() => this.logger.setUserId(this.staffId()));
   }
