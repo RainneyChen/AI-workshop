@@ -34,6 +34,18 @@
       }
       值班統計
     </a>
+    <a
+      routerLink="/consistency"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      #consistencyLink="routerLinkActive"
+      [attr.aria-label]="consistencyStore.navAriaLabel()"
+    >
+      @if (consistencyLink.isActive) {
+        <span aria-hidden="true">▸</span>
+      }
+      {{ consistencyStore.navLabel() }}
+    </a>
   </nav>
   <div class="identity">
     <label for="current-identity">目前身分（示範用）</label>

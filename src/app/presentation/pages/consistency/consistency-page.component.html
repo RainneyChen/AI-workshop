@@ -1,0 +1,46 @@
+<h2 class="page-title">資料一致性檢查</h2>
+
+@switch (store.status()) {
+  @case ('loading') {
+    <p role="status">載入中…</p>
+  }
+  @case ('error') {
+    <div class="state error" role="alert">
+      <p>{{ errorMessage }}</p>
+      <button type="button" (click)="store.load()">重試</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (store.issueCount() === 0) {
+      <p class="notice" role="status" aria-live="polite">沒有發現問題</p>
+    } @else {
+      <p class="summary" aria-live="polite">
+        共 {{ store.issueCount() }} 筆問題，涉及 {{ store.affectedSwapCount() }} 筆申請。系統只列出問題，不會自動修正。
+      </p>
+      <div class="table-wrap">
+        <table class="consistency-table">
+          <thead>
+            <tr>
+              <th scope="col">申請</th>
+              <th scope="col">申請狀態</th>
+              <th scope="col">問題類型</th>
+              <th scope="col">說明</th>
+              <th scope="col">相關日期</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (issue of store.issues(); track issue.key) {
+              <tr>
+                <td>{{ issue.swapId }}</td>
+                <td>{{ issue.statusLabel }}</td>
+                <td>{{ issue.typeLabel }}</td>
+                <td>{{ issue.description }}</td>
+                <td>{{ issue.dateTexts.join('、') }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+}
