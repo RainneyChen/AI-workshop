@@ -8,8 +8,8 @@
 > **前置條件**：US-1 到 US-3 已完成（`AuditLogRepository`、`AuditEntry`、`buildMonthRoster`、`applySwap`、`StaffStore.nameOf`、導覽列、`testing/seed-fixtures.ts` 已存在）。US-4 可有可無，兩者互不依賴。
 > 遇到新問題並解決後依 `ISSUE_FIXED` 規則寫入對應檔案，完成時回報新增的條目。
 
-- [ ] 1. 排序與 CSV 組裝（純函式）
-  - [ ] 1.1 撰寫測試（紅）
+- [x] 1. 排序與 CSV 組裝（純函式）
+  - [x] 1.1 撰寫測試（紅）
     - 建立最小骨架（`throw new Error('not implemented')`）：`domain/audit/sort-audit-entries.ts`；`application/services/roster-csv.ts`（`CSV_BOM`、`buildRosterCsv`、`csvFilename`）
     - `sort-audit-entries.spec.ts`：
       - 時間倒退：依序寫入 `2026-12-07 23:50`（A）、`2026-12-07 09:00`（B）→ 順序為 B、A（不看 `at`）
@@ -27,14 +27,14 @@
     - 只跑 `sort-audit-entries.spec.ts`、`roster-csv.spec.ts`，確認失敗原因為未實作；另跑 `schedule-data.store.spec.ts` 確認通過
     - **暫停**：回報測試檔與涵蓋的驗收條件，等使用者確認後 commit（`test: 排序與 CSV 組裝`，含 `schedule-data.store.spec.ts` 的新案例）
     - _需求：1.6、2.4、3.2 到 3.8_
-  - [ ] 1.2 實作（綠）
+  - [x] 1.2 實作（綠）
     - 實作三個函式與 `escapeCsvField`（見設計文件「純函式」）；`sortAuditEntries` 只依寫入順序（回傳反轉後的新陣列，不對輸入呼叫 `reverse`／`sort`）；domain 不得 import `@angular/*`
     - 只跑同一組測試檔，確認全部通過
     - commit（`feat: 排序與 CSV 組裝`）
     - _需求：同 1.1_
 
-- [ ] 2. 異動紀錄頁狀態（AuditStore）
-  - [ ] 2.1 撰寫測試（紅）
+- [x] 2. 異動紀錄頁狀態（AuditStore）
+  - [x] 2.1 撰寫測試（紅）
     - 在 `shared/constants/labels.ts` 新增 `AUDIT_ACTION_LABELS`（建立、同意、拒絕、撤回、核准）
     - 建立 `application/use-cases/export-roster-csv.use-case.ts`、`infrastructure/services/file-download.service.ts`、`presentation/state/audit.store.ts` 最小骨架（`AuditRowView`、signal 宣告，方法體 `throw new Error('not implemented')`）
     - `audit.store.spec.ts`（store 非 root，於 `TestBed.configureTestingModule({ providers: [AuditStore, …] })` 提供；假 `AuditLogRepository`（以 `Subject` 推送）、`StaffStore`、`ExportRosterCsvUseCase`、`FileDownloadService`）：
@@ -52,14 +52,14 @@
     - 只跑 `audit.store.spec.ts`，確認失敗原因為未實作
     - **暫停**：回報測試檔與涵蓋的驗收條件，等使用者確認後 commit（`test: 異動紀錄頁狀態`）
     - _需求：1.3 到 1.9、2.5、3.9、3.10_
-  - [ ] 2.2 實作（綠）
+  - [x] 2.2 實作（綠）
     - 實作 `ExportRosterCsvUseCase`（`watchMonth(ROSTER_MONTH)` 取第一個值 → `buildRosterCsv`）、`AuditStore`（見設計文件「狀態」）
     - `FileDownloadService.download`：`Blob`（`text/csv;charset=utf-8`）→ `URL.createObjectURL` → 暫時的 `<a download>` 點擊 → `revokeObjectURL`
     - 只跑同一測試檔，確認全部通過
     - commit（`feat: 異動紀錄頁狀態`）
     - _需求：同 2.1_
 
-- [ ] 3. 畫面：異動紀錄頁、導覽列、路由
+- [x] 3. 畫面：異動紀錄頁、導覽列、路由
   - 依 `tdd.md` 第 2 節，純顯示元件不屬於 TDD 循環；元件測試為選填，延後補
   - `presentation/pages/audit/`：標題、「匯出班表（CSV）」按鈕（匯出中停用）、`<table>`（`<th scope="col">`）、班位異動欄（多筆以清單呈現）、無紀錄提示、載入中提示（不顯示表格與無紀錄提示）、載入失敗訊息與「重試」按鈕、匯出失敗 `role="alert"`、小螢幕水平捲動
   - `MainLayoutComponent`：導覽列加「異動紀錄」（`routerLink`、`routerLinkActive`；目前頁面標示沿用 US-3：`aria-current="page"`、粗體、底線、前綴「▸」`aria-hidden`）
@@ -76,7 +76,7 @@
     - 依 `playwright-e2e` steering；情境：走完 `SW02` → 紀錄頁出現「同意」與「核准」兩筆、最新的在最上面 → 匯出檔案前三個位元組為 `EF BB BF`
     - _需求：2、3_
 
-- [ ] 4. 最終 checkpoint
+- [x] 4. 最終 checkpoint
   - 依序執行並只看彙總：`npm run format:check`、`npx ng lint`、全量 `npx ng test --watch=false`、`npx ng build`
   - 只啟動前端（`npx ng serve`，背景程序），先清除 `localStorage['dutyswap.v1']` 重新載入，在瀏覽器核對（申請頁開啟時身分下拉被鎖定，見 US-2 需求 2.9；切換身分前先按「取消」或「回月曆」離開申請頁）：
     - 導覽列有「異動紀錄」；身分「未選擇」也能開頁；一開始顯示「目前沒有異動紀錄」
