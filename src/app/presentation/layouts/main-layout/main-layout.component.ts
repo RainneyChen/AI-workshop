@@ -1,17 +1,18 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { LoadingService } from '../../../infrastructure/services/loading.service';
 import { CurrentUserStore } from '../../state/current-user.store';
 import { buildIdentityOptions } from '../../state/identity-options';
 import { StaffStore } from '../../state/staff.store';
+import { SwapInboxStore } from '../../state/swap-inbox.store';
 
 const SWAP_REQUEST_PATH = '/swap/new';
 
 @Component({
   selector: 'app-main-layout',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './main-layout.component.html',
   styleUrl: './main-layout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -19,7 +20,9 @@ const SWAP_REQUEST_PATH = '/swap/new';
 export class MainLayoutComponent implements OnInit {
   private readonly currentUser = inject(CurrentUserStore);
   private readonly staffStore = inject(StaffStore);
+  private readonly swapInbox = inject(SwapInboxStore);
   private readonly router = inject(Router);
+  protected readonly pendingCount = this.swapInbox.pendingCount;
   protected readonly loading = inject(LoadingService);
 
   private readonly currentUrl = toSignal(
@@ -37,6 +40,7 @@ export class MainLayoutComponent implements OnInit {
 
   ngOnInit(): void {
     this.staffStore.load();
+    this.swapInbox.load();
   }
 
   protected onIdentityChange(event: Event): void {

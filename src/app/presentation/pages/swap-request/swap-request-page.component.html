@@ -20,6 +20,7 @@
         已送出申請 {{ store.submittedSwap()?.id }}，目前狀態：{{ submittedStatusLabel() }}
       </p>
       <a routerLink="/roster">回月曆</a>
+      <a class="confirmation-link" routerLink="/swaps">查看換班清單</a>
     </div>
   }
   @case ('ready') {

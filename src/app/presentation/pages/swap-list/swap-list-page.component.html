@@ -1,0 +1,106 @@
+<h2 class="page-title">換班清單</h2>
+
+<div class="filters">
+  <div class="filter">
+    <label for="swap-status-filter">狀態</label>
+    <select id="swap-status-filter" (change)="onStatusChange($event)">
+      <option value="" [selected]="store.statusFilter() === null">全部</option>
+      @for (status of statusFilters; track status) {
+        <option [value]="status" [selected]="store.statusFilter() === status">{{ statusLabels[status] }}</option>
+      }
+    </select>
+  </div>
+  <label class="filter only-mine">
+    <input type="checkbox" [checked]="store.onlyMine()" (change)="onOnlyMineChange($event)" />
+    只看待我處理
+  </label>
+</div>
+
+@if (!store.identityReady()) {
+  <p class="notice" role="status">請先選擇身分才能操作</p>
+}
+
+@if (store.phase() === 'loading') {
+  <p role="status">載入中…</p>
+} @else {
+  <div class="table-wrap">
+    <table class="swap-table">
+      <caption class="visually-hidden">
+        換班申請清單
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">編號</th>
+          <th scope="col">類型</th>
+          <th scope="col">申請人</th>
+          <th scope="col">對象</th>
+          <th scope="col">換出班位</th>
+          <th scope="col">換回班位</th>
+          <th scope="col">原因</th>
+          <th scope="col">建立時間</th>
+          <th scope="col">狀態</th>
+          <th scope="col">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of store.items(); track item.id) {
+          <tr>
+            <th scope="row">{{ item.id }}</th>
+            <td>{{ item.typeLabel }}</td>
+            <td>{{ item.requesterName }}</td>
+            <td>{{ item.targetName }}</td>
+            <td>{{ item.dutyText }}</td>
+            <td>{{ item.dutyBackText ?? '—' }}</td>
+            <td>{{ item.reason }}</td>
+            <td>{{ item.createdAt }}</td>
+            <td class="status-cell" [id]="'swap-status-' + item.id" tabindex="-1">{{ item.statusLabel }}</td>
+            <td class="actions-cell">
+              @for (action of item.actions; track action) {
+                <button
+                  type="button"
+                  class="action"
+                  [attr.aria-label]="actionLabels[action] + ' ' + item.id"
+                  (click)="onAction(item, action)"
+                >
+                  {{ actionLabels[action] }}
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (store.items().length === 0) {
+    <p class="notice" role="status">沒有符合的申請</p>
+  }
+}
+
+@if (store.feedback(); as feedback) {
+  <div
+    #resultArea
+    class="feedback"
+    [class.error]="feedback.kind === 'ERROR'"
+    [class.success]="feedback.kind === 'SUCCESS'"
+    role="alert"
+    tabindex="-1"
+  >
+    <p class="feedback-title">
+      <span aria-hidden="true">{{ feedback.kind === 'ERROR' ? '⚠' : '✔' }}</span>
+      {{ feedback.title }}
+    </p>
+    @if (feedback.violations.length > 0) {
+      <ul>
+        @for (violation of feedback.violations; track $index) {
+          <li>
+            <strong>{{ ruleName(violation) }}</strong>：{{ violation.message }}
+            @if (violation.dates.length > 0) {
+              <span class="violation-dates">（日期：{{ datesText(violation) }}）</span>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </div>
+}

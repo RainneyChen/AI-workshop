@@ -7,6 +7,23 @@
 ></div>
 <header class="app-header">
   <h1 class="app-title">值班換班系統</h1>
+  <nav class="app-nav" aria-label="主選單">
+    <a routerLink="/roster" routerLinkActive="active" ariaCurrentWhenActive="page" #rosterLink="routerLinkActive">
+      @if (rosterLink.isActive) {
+        <span aria-hidden="true">▸</span>
+      }
+      班表
+    </a>
+    <a routerLink="/swaps" routerLinkActive="active" ariaCurrentWhenActive="page" #swapsLink="routerLinkActive">
+      @if (swapsLink.isActive) {
+        <span aria-hidden="true">▸</span>
+      }
+      換班清單
+      @if (pendingCount() > 0) {
+        <span class="pending">（待我處理 {{ pendingCount() }}）</span>
+      }
+    </a>
+  </nav>
   <div class="identity">
     <label for="current-identity">目前身分（示範用）</label>
     <select

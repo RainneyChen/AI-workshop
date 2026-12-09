@@ -21,6 +21,11 @@ export const routes: Routes = [
             (m) => m.SwapRequestPageComponent,
           ),
       },
+      {
+        path: 'swaps',
+        loadComponent: () =>
+          import('./presentation/pages/swap-list/swap-list-page.component').then((m) => m.SwapListPageComponent),
+      },
     ],
   },
 ];
